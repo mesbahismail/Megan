@@ -1,0 +1,29 @@
+<section class="section about-intro" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width page-width--narrow text-center">
+    <h1 class="h-display about-intro__title reveal">{{ section.settings.title | escape }}</h1>
+    {%- if section.settings.text != blank -%}
+      <div class="lead about-intro__text reveal">{{ section.settings.text }}</div>
+    {%- endif -%}
+    {%- if section.settings.show_scroll -%}
+      <button type="button" class="circle-btn about-intro__scroll reveal" data-scroll-next aria-label="{{ 'general.scroll_down' | t }}">
+        {%- render 'icon', icon: 'arrow-down' -%}
+      </button>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.about_intro.name",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "About us" },
+    { "type": "richtext", "id": "text", "label": "t:sections.all.text", "default": "<p>Megan began in a small Copenhagen studio with one belief: everyday pieces should be honest, tactile and made to last.</p><p>Today we work with independent workshops across Europe to craft furniture, lighting and objects that bring calm, warmth and character to modern homes.</p>" },
+    { "type": "checkbox", "id": "show_scroll", "label": "t:sections.about_intro.settings.show_scroll.label", "default": true },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 48 }
+  ],
+  "presets": [
+    { "name": "t:sections.about_intro.presets.name" }
+  ]
+}
+{% endschema %}

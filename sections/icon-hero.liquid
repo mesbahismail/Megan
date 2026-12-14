@@ -1,0 +1,52 @@
+<section class="section icon-hero{% if section.settings.behind_header %} icon-hero--behind-header{% endif %}" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="band icon-hero__band">
+    <div class="page-width page-width--narrow text-center">
+      <div class="icon-orb icon-orb--lg icon-hero__orb reveal">{%- render 'icon', icon: section.settings.icon -%}</div>
+      {%- if section.settings.title != blank -%}
+        <h1 class="h1 icon-hero__title reveal">{{ section.settings.title | escape }}</h1>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <div class="lead icon-hero__text reveal">{{ section.settings.text }}</div>
+      {%- endif -%}
+      {%- if section.settings.button_label != blank -%}
+        <a href="{{ section.settings.button_link | default: routes.root_url }}" class="btn btn--primary btn--lg icon-hero__btn reveal">
+          {{- section.settings.button_label | escape }} {% render 'icon', icon: 'arrow-right' -%}
+        </a>
+      {%- endif -%}
+      <span class="icon-hero__handle" aria-hidden="true"></span>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.icon_hero.name",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "t:sections.all.icon",
+      "options": [
+        { "value": "truck", "label": "Delivery truck" },
+        { "value": "check", "label": "Check" },
+        { "value": "gift", "label": "Gift" },
+        { "value": "heart", "label": "Heart" },
+        { "value": "mail", "label": "Mail" },
+        { "value": "award", "label": "Quality badge" },
+        { "value": "headset", "label": "Support headset" }
+      ],
+      "default": "truck"
+    },
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Your item is on the way" },
+    { "type": "richtext", "id": "text", "label": "t:sections.all.text", "default": "<p>Thank you for your order. We've sent a confirmation to your inbox and will let you know the moment it ships.</p>" },
+    { "type": "text", "id": "button_label", "label": "t:sections.all.button_label" },
+    { "type": "url", "id": "button_link", "label": "t:sections.all.button_link" },
+    { "type": "checkbox", "id": "behind_header", "label": "t:sections.icon_hero.settings.behind_header.label", "default": true },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 0 }
+  ],
+  "presets": [
+    { "name": "t:sections.icon_hero.presets.name" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,37 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {%- assign gift_balance = gift_card.balance | money -%}
+    <title>{{ 'gift_cards.issued.title' | t: value: gift_balance, shop: shop.name }}</title>
+    {% render 'theme-styles' %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'sections.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body>
+    <main class="auth auth--plain">
+      <div class="auth__card text-center gift-card">
+        <a href="{{ shop.url }}" class="auth__logo">{%- render 'logo', uid: 'gift' -%}</a>
+        <h1 class="auth__title">{{ 'gift_cards.issued.subtext' | t }}</h1>
+        {%- if gift_card.image -%}<img src="{{ gift_card.image | image_url: width: 570 }}" alt="" class="gift-card__image" width="570" height="356" loading="lazy">{%- endif -%}
+        <p class="h3">{{ gift_card.balance | money }}</p>
+        {%- if gift_card.enabled == false or gift_card.expired -%}
+          <p class="tag tag--lg">{{ 'gift_cards.issued.expired' | t }}</p>
+        {%- elsif gift_card.expires_on -%}
+          {%- assign gift_expiry = gift_card.expires_on | date: '%B %-d, %Y' -%}
+          <p class="text-muted">{{ 'gift_cards.issued.expires_on' | t: expires_on: gift_expiry }}</p>
+        {%- endif -%}
+        <div class="gift-card__code">
+          <input class="input text-center" type="text" readonly value="{{ gift_card.code | format_code }}" aria-label="{{ 'gift_cards.issued.code' | t }}" onclick="this.select()">
+        </div>
+        <div class="auth__row auth__row--center">
+          <a href="{{ shop.url }}" class="btn btn--primary btn--lg">{{ 'gift_cards.issued.shop_link' | t }}</a>
+          {%- if gift_card.pass_url -%}<a href="{{ gift_card.pass_url }}" class="btn btn--secondary btn--lg">{{ 'gift_cards.issued.add_to_apple_wallet' | t }}</a>{%- endif -%}
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+<section class="section quote-section" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width">
+    <div class="quote{% if section.settings.image == blank %} quote--no-image{% endif %}">
+      <div class="quote__media reveal{% if section.settings.grayscale %} quote__media--mono{% endif %}">
+        {%- if section.settings.image != blank -%}
+          {{- section.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900', sizes: '(min-width: 990px) 360px, 80vw', alt: section.settings.author -}}
+        {%- else -%}
+          {{- 'image' | placeholder_svg_tag: 'placeholder-svg' -}}
+        {%- endif -%}
+      </div>
+      <div class="quote__panel panel">
+        <div class="quote__content">
+          {%- if section.settings.eyebrow != blank -%}<p class="eyebrow quote__eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+          <blockquote class="quote__text">{{ section.settings.quote | escape }}</blockquote>
+          {%- if section.settings.signature != blank -%}
+            {{- section.settings.signature | image_url: width: 600 | image_tag: loading: 'lazy', class: 'quote__signature', alt: section.settings.author, widths: '300, 600', sizes: '260px' -}}
+          {%- elsif section.settings.author != blank -%}
+            <p class="quote__author">{{ section.settings.author | escape }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.quote.name",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:sections.all.image" },
+    { "type": "checkbox", "id": "grayscale", "label": "t:sections.quote.settings.grayscale.label", "default": true },
+    { "type": "text", "id": "eyebrow", "label": "t:sections.all.eyebrow", "default": "Words from our design officer" },
+    { "type": "textarea", "id": "quote", "label": "t:sections.quote.settings.quote.label", "default": "The way to ratchet up our species is to get better things to more people, products with spirit and creativity." },
+    { "type": "image_picker", "id": "signature", "label": "t:sections.quote.settings.signature.label" },
+    { "type": "text", "id": "author", "label": "t:sections.quote.settings.author.label", "default": "Megan Holm, Design Officer" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 60 }
+  ],
+  "presets": [
+    { "name": "t:sections.quote.presets.name" }
+  ]
+}
+{% endschema %}

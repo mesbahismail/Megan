@@ -1,0 +1,81 @@
+{%- comment -%}
+  Off-canvas navigation. Uses the header section's settings and collection blocks.
+  Params: show_language {Boolean}, show_country {Boolean}
+{%- endcomment -%}
+{%- liquid
+  assign collection_blocks = section.blocks | where: 'type', 'collection'
+  assign tile_total = collection_blocks.size
+-%}
+<menu-drawer class="drawer menu-drawer" id="MenuDrawer">
+  <div class="drawer__overlay" data-drawer-close></div>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="MenuDrawerTitle" tabindex="-1">
+    <nav class="menu-drawer__nav" aria-label="{{ 'sections.header.menu' | t }}">
+      <div class="menu-drawer__head">
+        <h2 class="menu-drawer__title" id="MenuDrawerTitle">{{ 'sections.header.menu' | t }}</h2>
+        <button type="button" class="close-btn" data-drawer-close aria-label="{{ 'accessibility.close' | t }}">
+          {%- render 'icon', icon: 'close' -%}
+        </button>
+      </div>
+
+      <ul class="menu-drawer__links" role="list">
+        {%- for link in section.settings.menu.links -%}
+          <li>
+            {%- if link.links != blank -%}
+              <button
+                type="button"
+                class="menu-drawer__link"
+                aria-expanded="false"
+                aria-controls="MenuDrawerSub-{{ forloop.index }}"
+                data-menu-toggle
+                {% if link.child_active %}aria-current="page"{% endif %}
+              >
+                {{- link.title | escape -}}
+                {%- render 'icon', icon: 'chevron-down' -%}
+              </button>
+              <ul class="menu-drawer__sublinks" id="MenuDrawerSub-{{ forloop.index }}" role="list" hidden>
+                <li><a href="{{ link.url }}">{{ 'general.view_all' | t }}</a></li>
+                {%- for child in link.links -%}
+                  <li><a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a></li>
+                {%- endfor -%}
+              </ul>
+            {%- else -%}
+              <a href="{{ link.url }}" class="menu-drawer__link"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {%- if section.settings.secondary_menu.links.size > 0 -%}
+        <ul class="menu-drawer__secondary" role="list">
+          {%- for link in section.settings.secondary_menu.links -%}
+            <li><a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if show_language or show_country -%}
+        <div class="menu-drawer__locale">
+          {%- if show_language -%}{%- render 'localization', type: 'language', id: 'drawer' -%}{%- endif -%}
+          {%- if show_country -%}{%- render 'localization', type: 'country', id: 'drawer' -%}{%- endif -%}
+        </div>
+      {%- endif -%}
+    </nav>
+
+    {%- if tile_total > 0 -%}
+      <div class="menu-drawer__cards">
+        {%- for block in collection_blocks -%}
+          <div {{ block.shopify_attributes }}>
+            {%- render 'collection-tile',
+              tile_collection: block.settings.collection,
+              title: block.settings.title,
+              image: block.settings.image,
+              index: forloop.index,
+              total: tile_total,
+              sizes: '(min-width: 990px) 280px, 50vw'
+            -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</menu-drawer>

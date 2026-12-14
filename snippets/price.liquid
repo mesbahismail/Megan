@@ -1,0 +1,32 @@
+{%- comment -%}
+  Params:
+  - product {Object}
+  - variant {Object} optional; when omitted the product's lowest price is used
+  - class {String}
+{%- endcomment -%}
+{%- liquid
+  if variant
+    assign price = variant.price
+    assign compare_at = variant.compare_at_price
+    assign varies = false
+  else
+    assign price = product.price
+    assign compare_at = product.compare_at_price
+    assign varies = product.price_varies
+  endif
+  assign on_sale = false
+  if compare_at > price
+    assign on_sale = true
+  endif
+-%}
+<div class="price{% if on_sale %} price--on-sale{% endif %} {{ class }}" data-price>
+  {%- if on_sale -%}
+    <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+    <span class="price__sale">{{ price | money }}</span>
+    <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+    <s class="price__compare">{{ compare_at | money }}</s>
+  {%- else -%}
+    {%- if varies -%}<span class="price__from">{{ 'products.product.price.from' | t }}</span>{%- endif -%}
+    <span class="price__regular">{{ price | money }}</span>
+  {%- endif -%}
+</div>

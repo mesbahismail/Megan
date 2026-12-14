@@ -1,0 +1,69 @@
+<section class="section testimonials" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width">
+    <div class="panel testimonials__panel">
+      {%- if section.settings.title != blank -%}
+        <h2 class="section-title reveal">{{ section.settings.title | escape }}</h2>
+      {%- endif -%}
+      <m-slider class="slider testimonials__slider" data-pager>
+        <div class="slider__track testimonials__track" data-slider-track>
+          {%- for block in section.blocks -%}
+            <figure class="testimonial" {{ block.shopify_attributes }}>
+              <div class="testimonial__avatar">
+                {%- if block.settings.avatar != blank -%}
+                  {{- block.settings.avatar | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '64px', alt: block.settings.author -}}
+                {%- else -%}
+                  <span>{{ block.settings.author | slice: 0 | upcase }}</span>
+                {%- endif -%}
+              </div>
+              {%- if block.settings.title != blank -%}
+                <h3 class="testimonial__title">&ldquo;{{ block.settings.title | escape }}&rdquo;</h3>
+              {%- endif -%}
+              {%- render 'rating-stars', rating: block.settings.rating -%}
+              <blockquote class="testimonial__text">{{ block.settings.text }}</blockquote>
+              {%- if block.settings.author != blank -%}
+                <figcaption class="testimonial__author{% unless section.settings.show_author %} visually-hidden{% endunless %}">{{ block.settings.author | escape }}</figcaption>
+              {%- endif -%}
+            </figure>
+          {%- endfor -%}
+        </div>
+        <nav class="pager testimonials__pager" data-slider-pager aria-label="{{ 'general.slider.pagination' | t }}"></nav>
+      </m-slider>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.testimonials.name",
+  "tag": "div",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Customer reviews" },
+    { "type": "checkbox", "id": "show_author", "label": "t:sections.testimonials.settings.show_author.label", "default": false },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 80 }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "t:sections.testimonials.blocks.testimonial.name",
+      "settings": [
+        { "type": "image_picker", "id": "avatar", "label": "t:sections.testimonials.blocks.testimonial.settings.avatar.label" },
+        { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Excellent Quality" },
+        { "type": "range", "id": "rating", "min": 1, "max": 5, "step": 1, "label": "t:sections.testimonials.blocks.testimonial.settings.rating.label", "default": 5 },
+        { "type": "richtext", "id": "text", "label": "t:sections.all.text", "default": "<p>The sofa arrived beautifully wrapped and looks even better than the photos. Worth every penny.</p>" },
+        { "type": "text", "id": "author", "label": "t:sections.testimonials.blocks.testimonial.settings.author.label", "default": "Sophie L." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.testimonials.presets.name",
+      "blocks": [
+        { "type": "testimonial", "settings": { "title": "Excellent Quality", "author": "Sophie L." } },
+        { "type": "testimonial", "settings": { "title": "Beautiful Furniture", "author": "Daniel K.", "text": "<p>Solid, comfortable and so well made. Delivery was quick and the team was lovely.</p>" } },
+        { "type": "testimonial", "settings": { "title": "Aesthetic Design", "author": "Amira R.", "text": "<p>Every piece feels considered. Our living room finally feels finished.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

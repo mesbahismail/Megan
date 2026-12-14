@@ -1,0 +1,150 @@
+{%- comment -%}
+  Filter panel (floating button + dark popover) for collection and search pages.
+  Params: results (collection or search), url (base url), enable_filtering, enable_sorting, sort_by
+{%- endcomment -%}
+{%- liquid
+  assign swatch_names = settings.swatch_option_names | downcase | split: ','
+  assign active_count = 0
+  for filter in results.filters
+    assign active_count = active_count | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign active_count = active_count | plus: 1
+      endif
+    endif
+  endfor
+-%}
+<filter-panel class="filter">
+  <span class="filter__rings" aria-hidden="true"></span>
+  <button type="button" class="filter__fab" data-filter-open aria-expanded="false" aria-controls="FilterPanel">
+    {%- render 'icon', icon: 'filter' -%}
+    <span class="visually-hidden">{{ 'products.facets.filter_and_sort' | t }}</span>
+    {%- if active_count > 0 -%}<span class="filter__count">{{ active_count }}</span>{%- endif -%}
+  </button>
+
+  <div class="filter__panel" id="FilterPanel" role="dialog" aria-labelledby="FilterTitle" hidden>
+    <form action="{{ url }}" method="get" class="filter__form" data-filter-form>
+      {%- if results.terms -%}
+        <input type="hidden" name="q" value="{{ results.terms | escape }}">
+        <input type="hidden" name="options[prefix]" value="last">
+      {%- endif -%}
+      <div class="filter__head">
+        <h2 class="filter__title" id="FilterTitle">{{ 'products.facets.filter_by' | t }}</h2>
+        <button type="button" class="filter__close" data-filter-close aria-label="{{ 'accessibility.close' | t }}">{%- render 'icon', icon: 'close' -%}</button>
+      </div>
+
+      {%- if enable_filtering -%}
+        {%- for filter in results.filters -%}
+          {%- case filter.type -%}
+            {%- when 'price_range' -%}
+              {%- liquid
+                assign range_max = filter.range_max | divided_by: 100.0 | ceil
+                assign current_min = 0
+                if filter.min_value.value != nil
+                  assign current_min = filter.min_value.value | divided_by: 100
+                endif
+                assign current_max = range_max
+                if filter.max_value.value != nil
+                  assign current_max = filter.max_value.value | divided_by: 100
+                endif
+              -%}
+              <div class="filter__group">
+                <div class="filter__row">
+                  <span class="filter__label">{{ filter.label | escape }}</span>
+                  <span class="filter__value" data-price-output>{{ cart.currency.symbol }}{{ current_min }} - {{ cart.currency.symbol }}{{ current_max }}</span>
+                </div>
+                <price-range class="price-range" data-symbol="{{ cart.currency.symbol }}">
+                  <div class="price-range__track" aria-hidden="true"><span class="price-range__fill"></span></div>
+                  <label class="visually-hidden" for="PriceMin">{{ 'products.facets.from' | t }}</label>
+                  <input id="PriceMin" class="price-range__input" type="range" name="{{ filter.min_value.param_name }}" min="0" max="{{ range_max }}" step="1" value="{{ current_min }}" data-min>
+                  <label class="visually-hidden" for="PriceMax">{{ 'products.facets.to' | t }}</label>
+                  <input id="PriceMax" class="price-range__input" type="range" name="{{ filter.max_value.param_name }}" min="0" max="{{ range_max }}" step="1" value="{{ current_max }}" data-max>
+                  <div class="price-range__ticks" aria-hidden="true">{%- for i in (1..7) -%}<span></span>{%- endfor -%}</div>
+                </price-range>
+              </div>
+            {%- when 'list', 'boolean' -%}
+              {%- liquid
+                assign filter_name = filter.label | downcase | strip
+                assign as_swatch = false
+                if filter.presentation == 'swatch' or filter.presentation == 'image'
+                  assign as_swatch = true
+                endif
+                for swatch_name in swatch_names
+                  assign swatch_clean = swatch_name | strip
+                  if swatch_clean == filter_name
+                    assign as_swatch = true
+                  endif
+                endfor
+                assign active_labels = filter.active_values | map: 'label' | join: ', '
+              -%}
+              <div class="filter__group">
+                <div class="filter__row">
+                  <span class="filter__label">{{ filter.label | escape }}</span>
+                  <span class="filter__value">{{ active_labels | escape }}</span>
+                </div>
+                {%- if as_swatch -%}
+                  <div class="filter__swatches">
+                    {%- for value in filter.values -%}
+                      {%- liquid
+                        assign is_disabled = false
+                        if value.count == 0 and value.active == false
+                          assign is_disabled = true
+                        endif
+                        capture swatch_css
+                          render 'swatch-color', value: value.label
+                        endcapture
+                        if value.swatch.color
+                          assign swatch_css = value.swatch.color
+                        endif
+                      -%}
+                      <label class="filter-swatch{% if is_disabled %} is-disabled{% endif %}" title="{{ value.label | escape }}">
+                        <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}{% if is_disabled %} disabled{% endif %}>
+                        <span
+                          class="filter-swatch__dot"
+                          style="--swatch: {{ swatch_css | strip }};{% if value.swatch.image %} --swatch-image: url('{{ value.swatch.image | image_url: width: 80 }}');{% elsif value.image %} --swatch-image: url('{{ value.image | image_url: width: 80 }}');{% endif %}"
+                        ></span>
+                        <span class="visually-hidden">{{ value.label | escape }} ({{ value.count }})</span>
+                      </label>
+                    {%- endfor -%}
+                  </div>
+                {%- else -%}
+                  <div class="filter__chips">
+                    {%- for value in filter.values -%}
+                      {%- liquid
+                        assign is_disabled = false
+                        if value.count == 0 and value.active == false
+                          assign is_disabled = true
+                        endif
+                      -%}
+                      <label class="filter-chip{% if is_disabled %} is-disabled{% endif %}">
+                        <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}{% if is_disabled %} disabled{% endif %}>
+                        <span>{{ value.label | escape }}</span>
+                      </label>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- if enable_sorting -%}
+        <div class="filter__group">
+          <div class="filter__row"><label class="filter__label" for="FilterSort">{{ 'products.facets.sort_by' | t }}</label></div>
+          <select id="FilterSort" name="sort_by" class="select filter__select">
+            {%- for option in results.sort_options -%}
+              <option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name | escape }}</option>
+            {%- endfor -%}
+          </select>
+        </div>
+      {%- endif -%}
+
+      <div class="filter__actions">
+        <button type="submit" class="btn btn--primary btn--lg btn--block filter__submit">{{ 'products.facets.save' | t }}</button>
+        {%- if active_count > 0 -%}
+          <a href="{{ url }}{% if results.terms %}?q={{ results.terms | url_encode }}{% endif %}" class="filter__clear">{{ 'products.facets.clear_all' | t }}</a>
+        {%- endif -%}
+      </div>
+    </form>
+  </div>
+</filter-panel>

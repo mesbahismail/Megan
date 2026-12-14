@@ -1,0 +1,23 @@
+{%- comment -%}
+  Outputs the 0-based index of the first option that renders as swatches (per theme settings), or nothing.
+  Params: product
+{%- endcomment -%}
+{%- liquid
+  assign swatch_names = settings.swatch_option_names | downcase | split: ','
+  assign found_index = ''
+  for option in product.options_with_values
+    if found_index != ''
+      break
+    endif
+    assign outer_index = forloop.index0
+    assign option_name = option.name | downcase | strip
+    for swatch_name in swatch_names
+      assign swatch_name_clean = swatch_name | strip
+      if swatch_name_clean == option_name
+        assign found_index = outer_index
+        break
+      endif
+    endfor
+  endfor
+  echo found_index
+-%}

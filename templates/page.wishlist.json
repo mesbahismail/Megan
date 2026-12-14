@@ -1,0 +1,4 @@
+{
+  "sections": { "main": { "type": "main-wishlist", "settings": { "title": "Wishlist", "padding_top": 48 } } },
+  "order": ["main"]
+}

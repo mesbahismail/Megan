@@ -1,0 +1,40 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "stock": { "type": "stock", "settings": {} },
+        "title": { "type": "title", "settings": {} },
+        "price": { "type": "price", "settings": {} },
+        "sku": { "type": "sku", "settings": {} },
+        "buy_box": { "type": "buy_box", "settings": { "show_quantity": true, "show_dynamic_checkout": false } },
+        "perk_shipping": { "type": "icon_text", "settings": { "icon": "rocket", "text": "Fast Shipping (2-5 days)" } },
+        "perk_support": { "type": "icon_text", "settings": { "icon": "headset", "text": "24/7 Support" } }
+      },
+      "block_order": ["stock", "title", "price", "sku", "buy_box", "perk_shipping", "perk_support"],
+      "settings": { "show_back_link": true, "padding_top": 8 }
+    },
+    "details": {
+      "type": "product-details",
+      "blocks": {
+        "dimensions": { "type": "detail", "settings": { "heading": "Dimensions", "text": "<p>Size: W: 87 x H: 79 x D: 81.5 cm<br>Seat height: 41 cm<br>Backrest height: 38 cm</p>" } },
+        "delivery": { "type": "detail", "settings": { "heading": "Delivery & Return", "text": "<p>Free delivery in 2–5 days. Changed your mind? Return within 30 days, free of charge.</p>" } },
+        "care": { "type": "detail", "settings": { "heading": "Care", "text": "<p>Vacuum regularly with a soft brush. Blot spills immediately with a clean, damp cloth — never rub.</p>" } },
+        "instructions": { "type": "detail", "settings": { "heading": "Instructions", "text": "<p>Professional dry clean only</p>" } },
+        "review_1": { "type": "review", "settings": { "author": "Ahmet Duncan", "rating": 4, "text": "<p>Beautifully made and incredibly comfortable. It's become everyone's favourite seat.</p>" } },
+        "review_2": { "type": "review", "settings": { "author": "Ahmet Duncan", "rating": 5, "text": "<p>The fabric feels premium and the colour is exactly as pictured. Delivery was smooth.</p>" } },
+        "review_3": { "type": "review", "settings": { "author": "Nora Haddad", "rating": 5, "text": "<p>Deep, soft and supportive. Perfect for long reading afternoons.</p>" } },
+        "review_4": { "type": "review", "settings": { "author": "Lucas Meyer", "rating": 4, "text": "<p>Gorgeous shape. Took a day for the cushion to settle, now it's perfect.</p>" } },
+        "review_5": { "type": "review", "settings": { "author": "Yuki Tanaka", "rating": 5, "text": "<p>Looks like a sculpture in our living room. Friends always ask where it's from.</p>" } },
+        "review_6": { "type": "review", "settings": { "author": "Elena Rossi", "rating": 5, "text": "<p>Outstanding craftsmanship and lovely customer service.</p>" } }
+      },
+      "block_order": ["dimensions", "delivery", "care", "instructions", "review_1", "review_2", "review_3", "review_4", "review_5", "review_6"],
+      "settings": { "show_reviews": true, "reviews_title": "Reviews", "reviews_per_page": 2, "details_title": "More Details", "padding_top": 60 }
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": { "title": "People also bought", "products_to_show": 4, "padding_top": 80 }
+    }
+  },
+  "order": ["main", "details", "recommendations"]
+}

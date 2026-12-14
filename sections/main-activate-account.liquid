@@ -1,0 +1,32 @@
+<section class="auth">
+  {%- render 'auth-background', image: section.settings.image -%}
+  <div class="auth__card">
+    <h1 class="auth__title">{{ 'customer.activate_account.title' | t }}</h1>
+    <p class="auth__subtitle">{{ 'customer.activate_account.subtext' | t }}</p>
+    {%- form 'activate_customer_password', class: 'auth__form' -%}
+      {%- if form.errors -%}<div class="form-message form-message--error">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <div class="field">
+        <label class="visually-hidden" for="ActivatePassword">{{ 'customer.reset_password.password' | t }}</label>
+        <input class="input" type="password" name="customer[password]" id="ActivatePassword" autocomplete="new-password" required placeholder="{{ 'customer.reset_password.password' | t }}">
+      </div>
+      <div class="field">
+        <label class="visually-hidden" for="ActivatePasswordConfirm">{{ 'customer.reset_password.password_confirm' | t }}</label>
+        <input class="input" type="password" name="customer[password_confirmation]" id="ActivatePasswordConfirm" autocomplete="new-password" required placeholder="{{ 'customer.reset_password.password_confirm' | t }}">
+      </div>
+      <div class="auth__row">
+        <button type="submit" name="decline" class="auth__link auth__decline">{{ 'customer.activate_account.cancel' | t }}</button>
+        <button type="submit" class="btn btn--primary btn--lg">{{ 'customer.activate_account.submit' | t }}</button>
+      </div>
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.auth.activate_name",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:sections.auth.settings.image.label" }
+  ]
+}
+{% endschema %}

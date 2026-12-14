@@ -1,0 +1,108 @@
+{%- comment -%}
+  Product card.
+  Params:
+  - card_product {Object}
+  - layout {String}: 'default' | 'featured' (wide, info inside) | 'framed' (white frame)
+  - button {String}: 'cart' (default) | 'notify' | 'none'
+  - sizes {String}: image sizes attribute
+  - lazy {Boolean}: default true
+{%- endcomment -%}
+{%- liquid
+  assign layout = layout | default: 'default'
+  assign button = button | default: 'cart'
+  if settings.card_show_button == false and button == 'cart'
+    assign button = 'none'
+  endif
+  if layout == 'featured'
+    assign button = 'none'
+  endif
+  assign card_variant = card_product.selected_or_first_available_variant
+  assign sizes = sizes | default: '(min-width: 990px) 280px, (min-width: 750px) 30vw, 46vw'
+  assign loading = 'lazy'
+  if lazy == false
+    assign loading = 'eager'
+  endif
+  assign main_media = card_product.featured_media
+  assign alt_media = nil
+  if card_product.media.size > 1 and layout != 'featured'
+    assign alt_media = card_product.media[1]
+  endif
+-%}
+<div class="card card--{{ layout }}" data-product-card data-product-handle="{{ card_product.handle }}">
+  <div class="card__media{% if alt_media %} card__media--has-alt{% endif %}">
+    {%- if main_media -%}
+      {%- assign main_alt = main_media.alt | default: card_product.title | escape -%}
+      {{- main_media | image_url: width: 1000 | image_tag: loading: loading, widths: '240, 360, 480, 640, 800, 1000', sizes: sizes, class: 'card__image card__image--main', alt: main_alt -}}
+      {%- if alt_media -%}
+        {{- alt_media | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '240, 360, 480, 640, 800, 1000', sizes: sizes, class: 'card__image card__image--alt', alt: '' -}}
+      {%- endif -%}
+    {%- else -%}
+      {%- assign placeholder_index = card_product.id | modulo: 6 | plus: 1 -%}
+      {{- 'product-' | append: placeholder_index | placeholder_svg_tag: 'placeholder-svg' -}}
+    {%- endif -%}
+    {%- render 'badges', product: card_product -%}
+    {%- if settings.wishlist_enable -%}
+      <button
+        type="button"
+        class="card__wish"
+        data-wishlist-toggle="{{ card_product.handle }}"
+        aria-pressed="false"
+        aria-label="{{ 'products.wishlist.add' | t }}"
+      >
+        {%- render 'icon', icon: 'heart' -%}
+      </button>
+    {%- endif -%}
+  </div>
+
+  <div class="card__info">
+    <h3 class="card__title">
+      <a href="{{ card_product.url }}" data-card-link>{{ card_product.title | escape }}</a>
+    </h3>
+    {%- render 'price', product: card_product, class: 'card__price' -%}
+    {%- if settings.card_show_type or settings.card_show_swatches -%}
+      <div class="card__meta">
+        {%- if settings.card_show_type and card_product.type != blank -%}
+          <span class="tag">{{ card_product.type | escape }}</span>
+        {%- endif -%}
+        {%- if settings.card_show_swatches -%}
+          {%- render 'card-swatches', product: card_product, interactive: true -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- case button -%}
+    {%- when 'cart' -%}
+      {%- form 'product', card_product, class: 'card__form', data-product-form: '', novalidate: 'novalidate' -%}
+        <input type="hidden" name="id" value="{{ card_variant.id }}" data-card-variant>
+        <input type="hidden" name="quantity" value="1">
+        <button
+          type="submit"
+          class="btn btn--secondary card__button"
+          {% unless card_variant.available %}disabled{% endunless %}
+        >
+          {%- render 'icon', icon: 'cart-plus' -%}
+          <span>
+            {%- if card_variant.available -%}
+              {{- 'products.product.add_to_cart_short' | t -}}
+            {%- else -%}
+              {{- 'products.product.sold_out' | t -}}
+            {%- endif -%}
+          </span>
+        </button>
+      {%- endform -%}
+    {%- when 'notify' -%}
+      <div class="card__notify">
+        <button
+          type="button"
+          class="btn btn--secondary card__button"
+          data-notify-open
+          data-product-title="{{ card_product.title | escape }}"
+          data-product-handle="{{ card_product.handle }}"
+        >
+          {%- render 'icon', icon: 'bell' -%}
+          <span>{{ 'products.product.notify' | t }}</span>
+        </button>
+      </div>
+  {%- endcase -%}
+</div>

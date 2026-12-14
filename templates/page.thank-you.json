@@ -1,0 +1,19 @@
+{
+  "sections": {
+    "hero": {
+      "type": "icon-hero",
+      "settings": {
+        "icon": "truck",
+        "title": "Your item is on the way",
+        "text": "<p>Thank you for your order. We've sent a confirmation to your inbox and will let you know the moment it ships.</p>",
+        "behind_header": true,
+        "padding_top": 0
+      }
+    },
+    "picks": {
+      "type": "product-carousel",
+      "settings": { "title": "", "products_to_show": 6, "style": "sheet", "padding_top": 0 }
+    }
+  },
+  "order": ["hero", "picks"]
+}

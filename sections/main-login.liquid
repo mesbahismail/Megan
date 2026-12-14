@@ -1,0 +1,70 @@
+<section class="auth">
+  {%- render 'auth-background', image: section.settings.image -%}
+  <div class="auth__card">
+    <div class="auth__recover" id="recover" tabindex="-1">
+      <h1 class="auth__title">{{ 'customer.recover_password.title' | t }}</h1>
+      <p class="auth__subtitle">{{ 'customer.recover_password.subtext' | t }}</p>
+      {%- form 'recover_customer_password', class: 'auth__form' -%}
+        {%- if form.posted_successfully? -%}
+          <p class="form-message form-message--success" role="status">{{ 'customer.recover_password.success' | t }}</p>
+        {%- endif -%}
+        {%- if form.errors -%}<div class="form-message form-message--error">{{ form.errors | default_errors }}</div>{%- endif -%}
+        <div class="field">
+          <label class="visually-hidden" for="RecoverEmail">{{ 'customer.login_page.email' | t }}</label>
+          <input class="input" type="email" id="RecoverEmail" name="email" autocomplete="email" required placeholder="{{ 'customer.login_page.email' | t }}">
+        </div>
+        <div class="auth__row">
+          <a href="#login" class="auth__link">{{ 'customer.login_page.cancel' | t }}</a>
+          <button type="submit" class="btn btn--primary btn--lg">{{ 'customer.recover_password.submit' | t }}</button>
+        </div>
+      {%- endform -%}
+    </div>
+
+    <div class="auth__login" id="login">
+      <h1 class="auth__title">{{ section.settings.title | escape }}</h1>
+      {%- form 'customer_login', novalidate: 'novalidate', class: 'auth__form' -%}
+        {%- if form.errors -%}<div class="form-message form-message--error">{{ form.errors | default_errors }}</div>{%- endif -%}
+        <div class="field">
+          <label class="visually-hidden" for="CustomerEmail">{{ 'customer.login_page.email' | t }}</label>
+          <input class="input" type="email" name="customer[email]" id="CustomerEmail" autocomplete="email" autocorrect="off" autocapitalize="off" required placeholder="{{ 'customer.login_page.email' | t }}"{% if form.errors contains 'form' %} aria-invalid="true"{% endif %}>
+        </div>
+        {%- if form.password_needed -%}
+          <div class="field">
+            <label class="visually-hidden" for="CustomerPassword">{{ 'customer.login_page.password' | t }}</label>
+            <input class="input" type="password" name="customer[password]" id="CustomerPassword" autocomplete="current-password" required placeholder="{{ 'customer.login_page.password' | t }}"{% if form.errors contains 'form' %} aria-invalid="true"{% endif %}>
+          </div>
+        {%- endif -%}
+        {%- if form.password_needed -%}
+          <div class="auth__row auth__row--aux">
+            <a href="#recover" class="auth__link">{{ 'customer.login_page.forgot_password' | t }}</a>
+          </div>
+        {%- endif -%}
+        <div class="auth__row auth__row--end auth__row--submit">
+          <button type="submit" class="btn btn--primary btn--lg auth__submit">{{ 'customer.login_page.sign_in' | t }}</button>
+        </div>
+      {%- endform -%}
+
+      {%- if shop.checkout.guest_login -%}
+        {%- form 'guest_login', class: 'auth__guest' -%}
+          <button type="submit" class="btn btn--secondary btn--block">{{ 'customer.login_page.guest_continue' | t }}</button>
+        {%- endform -%}
+      {%- endif -%}
+    </div>
+
+    <div class="auth__foot">
+      {{ 'customer.login_page.no_account' | t }}
+      <a href="{{ routes.account_register_url }}" class="link-arrow">{{ 'customer.login_page.sign_up' | t }} {% render 'icon', icon: 'arrow-right' %}</a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.auth.login_name",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:sections.auth.settings.image.label" },
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Welcome" }
+  ]
+}
+{% endschema %}

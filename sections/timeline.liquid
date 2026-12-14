@@ -1,0 +1,71 @@
+<section class="section timeline-section" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="band timeline-band">
+    <m-slider class="slider timeline">
+      <div class="page-width">
+        <div class="section-head">
+          <h2 class="section-title reveal">{{ section.settings.title | escape }}</h2>
+          <div class="section-head__actions slider__arrows">
+            <button type="button" class="circle-btn" data-slider-prev aria-label="{{ 'general.slider.previous' | t }}">{%- render 'icon', icon: 'arrow-left' -%}</button>
+            <button type="button" class="circle-btn" data-slider-next aria-label="{{ 'general.slider.next' | t }}">{%- render 'icon', icon: 'arrow-right' -%}</button>
+          </div>
+        </div>
+      </div>
+      <ol class="slider__track slider__track--bleed timeline__track" data-slider-track role="list">
+        {%- for block in section.blocks -%}
+          <li class="timeline__item" {{ block.shopify_attributes }}>
+            <span class="timeline__year">{{ block.settings.year | escape }}</span>
+            <span class="timeline__dot" aria-hidden="true"></span>
+            <article class="timeline__card">
+              <div class="timeline__media">
+                {%- if block.settings.image != blank -%}
+                  {{- block.settings.image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '120, 240, 300', sizes: '120px', alt: block.settings.title -}}
+                {%- else -%}
+                  {{- 'image' | placeholder_svg_tag: 'placeholder-svg' -}}
+                {%- endif -%}
+              </div>
+              <div class="timeline__body">
+                <h3 class="timeline__title">{{ block.settings.title | escape }}</h3>
+                <div class="timeline__text">{{ block.settings.text }}</div>
+              </div>
+            </article>
+          </li>
+        {%- endfor -%}
+      </ol>
+    </m-slider>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.timeline.name",
+  "tag": "div",
+  "max_blocks": 20,
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Our Story" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 100 }
+  ],
+  "blocks": [
+    {
+      "type": "milestone",
+      "name": "t:sections.timeline.blocks.milestone.name",
+      "settings": [
+        { "type": "text", "id": "year", "label": "t:sections.timeline.blocks.milestone.settings.year.label", "default": "2009" },
+        { "type": "image_picker", "id": "image", "label": "t:sections.all.image" },
+        { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Tue, 11 Oct" },
+        { "type": "richtext", "id": "text", "label": "t:sections.all.text", "default": "<p>The first Megan studio opens its doors.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.timeline.presets.name",
+      "blocks": [
+        { "type": "milestone", "settings": { "year": "2009", "title": "Tue, 11 Oct", "text": "<p>The first Megan studio opens its doors in Copenhagen.</p>" } },
+        { "type": "milestone", "settings": { "year": "2010", "title": "Wed, 23 Jan", "text": "<p>Our first collection, designed with local makers.</p>" } },
+        { "type": "milestone", "settings": { "year": "2011", "title": "Oct 2011", "text": "<p>Megan is featured in its first design magazine.</p>" } },
+        { "type": "milestone", "settings": { "year": "2015", "title": "Mar 2015", "text": "<p>We ship to over 30 countries worldwide.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

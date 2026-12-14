@@ -1,0 +1,14 @@
+{%- comment -%} Onboarding card shown when no collection is selected. Params: index {%- endcomment -%}
+<div class="card card--default card--placeholder">
+  <div class="card__media">
+    {{- 'product-' | append: index | placeholder_svg_tag: 'placeholder-svg' -}}
+  </div>
+  <div class="card__info">
+    <h3 class="card__title">{{ 'onboarding.product_title' | t }}</h3>
+    <div class="price card__price">{{ 1999 | times: index | money }}</div>
+    <div class="card__meta"><span class="tag">{{ 'onboarding.product_type' | t }}</span></div>
+  </div>
+  <div class="card__form">
+    <span class="btn btn--secondary card__button" aria-disabled="true">{%- render 'icon', icon: 'cart-plus' -%}<span>{{ 'products.product.add_to_cart' | t }}</span></span>
+  </div>
+</div>

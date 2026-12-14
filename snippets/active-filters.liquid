@@ -1,0 +1,22 @@
+{%- comment -%} Removable filter pills. Params: results {%- endcomment -%}
+{%- capture pills -%}
+  {%- for filter in results.filters -%}
+    {%- for value in filter.active_values -%}
+      <a href="{{ value.url_to_remove }}" class="filter-pill" aria-label="{{ 'products.facets.remove' | t: filter: value.label }}">
+        {%- render 'icon', icon: 'close' -%}<span>{{ value.label | escape }}</span>
+      </a>
+    {%- endfor -%}
+    {%- if filter.type == 'price_range' -%}
+      {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+        {%- assign pill_min = filter.min_value.value | default: 0 -%}
+        {%- assign pill_max = filter.max_value.value | default: filter.range_max -%}
+        <a href="{{ filter.url_to_remove }}" class="filter-pill" aria-label="{{ 'products.facets.remove' | t: filter: filter.label }}">
+          {%- render 'icon', icon: 'close' -%}<span>{{ pill_min | money_without_trailing_zeros }} - {{ pill_max | money_without_trailing_zeros }}</span>
+        </a>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if pills != blank -%}
+  <div class="active-filters">{{ pills }}</div>
+{%- endif -%}

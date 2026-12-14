@@ -1,0 +1,99 @@
+{%- liquid
+  assign featured = section.settings.collection
+  assign button_style = section.settings.card_button
+-%}
+<section class="section coming-soon" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="band coming-soon__band">
+    <m-slider class="coming-soon__inner">
+      <div class="coming-soon__intro reveal">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="tag tag--lg coming-soon__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 class="coming-soon__title">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.text != blank -%}
+          <div class="coming-soon__text">{{ section.settings.text }}</div>
+        {%- endif -%}
+        <div class="coming-soon__actions">
+          {%- if section.settings.button_label != blank -%}
+            <a href="{{ section.settings.button_link | default: featured.url | default: routes.all_products_collection_url }}" class="btn btn--primary btn--lg">
+              {{- section.settings.button_label | escape }} {% render 'icon', icon: 'arrow-right' -%}
+            </a>
+          {%- endif -%}
+          <div class="slider__arrows coming-soon__arrows">
+            <button type="button" class="circle-btn circle-btn--sm" data-slider-prev aria-label="{{ 'general.slider.previous' | t }}">{%- render 'icon', icon: 'arrow-left' -%}</button>
+            <button type="button" class="circle-btn circle-btn--sm" data-slider-next aria-label="{{ 'general.slider.next' | t }}">{%- render 'icon', icon: 'arrow-right' -%}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="slider__track coming-soon__track" data-slider-track>
+        {%- if featured != blank and featured.products_count > 0 -%}
+          {%- for product in featured.products limit: section.settings.products_to_show -%}
+            <div class="coming-soon__slide">
+              {%- render 'product-card', card_product: product, layout: 'framed', button: button_style, sizes: '260px' -%}
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..4) -%}
+            <div class="coming-soon__slide">
+              <div class="card--framed">{%- render 'product-card-placeholder', index: i -%}</div>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </m-slider>
+  </div>
+
+  {%- if button_style == 'notify' -%}
+    <notify-modal class="modal notify-modal" id="NotifyModal-{{ section.id }}">
+      <div class="modal__overlay" data-modal-close></div>
+      <div class="modal__dialog notify-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="NotifyTitle-{{ section.id }}" tabindex="-1">
+        <button type="button" class="modal__close" data-modal-close aria-label="{{ 'accessibility.close' | t }}">{%- render 'icon', icon: 'close' -%}</button>
+        <div class="icon-orb">{%- render 'icon', icon: 'bell' -%}</div>
+        <h2 class="h4" id="NotifyTitle-{{ section.id }}">{{ 'products.notify.title' | t }}</h2>
+        <p class="text-muted" data-notify-product></p>
+        {%- form 'customer', id: 'NotifyForm', class: 'notify-modal__form' -%}
+          {%- if form.posted_successfully? -%}
+            <p class="form-message form-message--success" data-notify-success>{{ 'products.notify.success' | t }}</p>
+          {%- else -%}
+            <input type="hidden" name="contact[tags]" value="notify-me" data-notify-tags>
+            <label class="visually-hidden" for="NotifyEmail-{{ section.id }}">{{ 'newsletter.label' | t }}</label>
+            <input id="NotifyEmail-{{ section.id }}" class="input" type="email" name="contact[email]" required autocomplete="email" placeholder="{{ 'newsletter.label' | t }}">
+            <button type="submit" class="btn btn--primary btn--lg btn--block">{{ 'products.notify.button' | t }}</button>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </notify-modal>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.coming_soon.name",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "t:sections.all.eyebrow", "default": "Coming soon" },
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Introducing our AW20 Collection" },
+    { "type": "richtext", "id": "text", "label": "t:sections.all.text", "default": "<p>Soft textures, warm woods and sculptural silhouettes for the colder season.</p>" },
+    { "type": "text", "id": "button_label", "label": "t:sections.all.button_label", "default": "Discover" },
+    { "type": "url", "id": "button_link", "label": "t:sections.all.button_link" },
+    { "type": "collection", "id": "collection", "label": "t:sections.featured_collection.settings.collection.label" },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 12, "step": 1, "label": "t:sections.featured_collection.settings.products_to_show.label", "default": 6 },
+    {
+      "type": "select",
+      "id": "card_button",
+      "label": "t:sections.coming_soon.settings.card_button.label",
+      "options": [
+        { "value": "notify", "label": "t:sections.coming_soon.settings.card_button.options__1.label" },
+        { "value": "cart", "label": "t:sections.coming_soon.settings.card_button.options__2.label" },
+        { "value": "none", "label": "t:sections.coming_soon.settings.card_button.options__3.label" }
+      ],
+      "default": "notify"
+    },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 80 }
+  ],
+  "presets": [
+    { "name": "t:sections.coming_soon.presets.name" }
+  ]
+}
+{% endschema %}

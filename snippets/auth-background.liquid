@@ -1,0 +1,8 @@
+{%- comment -%} Full-bleed photo behind account forms. Params: image {%- endcomment -%}
+<div class="auth__bg" aria-hidden="true">
+  {%- if image != blank -%}
+    {{- image | image_url: width: 2400 | image_tag: loading: 'eager', widths: '750, 1100, 1500, 1800, 2400', sizes: '100vw', alt: '' -}}
+  {%- else -%}
+    {{- 'lifestyle-2' | placeholder_svg_tag: 'placeholder-svg' -}}
+  {%- endif -%}
+</div>

@@ -1,0 +1,17 @@
+{%- comment -%}
+  Store logo: brand mark (or an uploaded logo image) above the wordmark.
+  Params:
+  - uid {String}: unique id suffix (required when the logo appears more than once per page)
+  - tone {String}: 'dark' (default) or 'light' for dark backgrounds
+{%- endcomment -%}
+<span class="logo logo--{{ tone | default: 'dark' }}">
+  {%- if settings.logo != blank -%}
+    {%- assign logo_alt = settings.logo.alt | default: shop.name -%}
+    {{- settings.logo | image_url: width: 400 | image_tag: class: 'logo__image', widths: '100, 200, 300, 400', sizes: '120px', alt: logo_alt, loading: 'eager' -}}
+  {%- else -%}
+    {%- render 'logo-mark', uid: uid, class: 'logo__mark' -%}
+  {%- endif -%}
+  {%- if settings.logo_wordmark != blank -%}
+    <span class="logo__wordmark">{{ settings.logo_wordmark | escape }}</span>
+  {%- endif -%}
+</span>

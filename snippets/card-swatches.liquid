@@ -1,0 +1,65 @@
+{%- comment -%}
+  Swatch dots for product cards and cart lines.
+  Params:
+  - product {Object}
+  - variant {Object} optional: the variant to mark active
+  - interactive {Boolean}: when true, dots swap the card's variant and image
+  - limit {Number}: max dots shown (default 4)
+{%- endcomment -%}
+{%- liquid
+  capture swatch_index
+    render 'swatch-option-index', product: product
+  endcapture
+  assign swatch_index = swatch_index | strip
+-%}
+{%- if swatch_index != blank -%}
+{%- liquid
+  assign swatch_index = swatch_index | plus: 0
+  assign option = product.options_with_values[swatch_index]
+  assign option_key = 'option' | append: option.position
+  assign active_variant = variant | default: product.selected_or_first_available_variant
+  assign active_value = active_variant[option_key]
+  assign limit = limit | default: 4
+-%}
+<div class="swatches" role="group" aria-label="{{ option.name | escape }}">
+  {%- for value in option.values limit: limit -%}
+    {%- liquid
+      assign value_name = value.name | default: value
+      assign value_variant = nil
+      for candidate in product.variants
+        if candidate[option_key] == value_name
+          assign value_variant = candidate
+          if candidate.available
+            break
+          endif
+        endif
+      endfor
+      capture swatch_css
+        render 'swatch-color', value: value
+      endcapture
+      assign is_active = false
+      if value_name == active_value
+        assign is_active = true
+      endif
+    -%}
+    {%- capture swatch_style -%}--swatch: {{ swatch_css | strip }};{%- if value.swatch.image -%} --swatch-image: url('{{ value.swatch.image | image_url: width: 40 }}');{%- endif -%}{%- endcapture -%}
+    {%- if interactive and value_variant -%}
+      <button
+        type="button"
+        class="swatch-dot{% if is_active %} is-active{% endif %}"
+        style="{{ swatch_style }}"
+        data-card-swatch
+        data-variant-id="{{ value_variant.id }}"
+        {%- if value_variant.featured_media %} data-image="{{ value_variant.featured_media | image_url: width: 900 }}"{% endif %}
+        aria-label="{{ option.name | escape }}: {{ value_name | escape }}"
+        aria-pressed="{{ is_active }}"
+      ></button>
+    {%- else -%}
+      <span class="swatch-dot{% if is_active %} is-active{% endif %}" style="{{ swatch_style }}" title="{{ value_name | escape }}"></span>
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if option.values.size > limit -%}
+    <span class="swatch-more">+{{ option.values.size | minus: limit }}</span>
+  {%- endif -%}
+</div>
+{%- endif -%}

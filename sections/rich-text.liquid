@@ -1,0 +1,30 @@
+<section class="section rich-text" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width page-width--narrow text-center">
+    {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+    {%- if section.settings.title != blank -%}<h2 class="section-title rich-text__title">{{ section.settings.title | escape }}</h2>{%- endif -%}
+    {%- if section.settings.text != blank -%}<div class="lead rich-text__text">{{ section.settings.text }}</div>{%- endif -%}
+    {%- if section.settings.button_label != blank -%}
+      <a href="{{ section.settings.button_link | default: routes.all_products_collection_url }}" class="btn btn--primary btn--lg rich-text__btn">
+        {{- section.settings.button_label | escape }} {% render 'icon', icon: 'arrow-right' -%}
+      </a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.rich_text.name",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "t:sections.all.eyebrow" },
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Talk about your brand" },
+    { "type": "richtext", "id": "text", "label": "t:sections.all.text", "default": "<p>Share information about your brand with your customers.</p>" },
+    { "type": "text", "id": "button_label", "label": "t:sections.all.button_label" },
+    { "type": "url", "id": "button_link", "label": "t:sections.all.button_link" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 80 }
+  ],
+  "presets": [
+    { "name": "t:sections.rich_text.presets.name" }
+  ]
+}
+{% endschema %}

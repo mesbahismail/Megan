@@ -1,0 +1,12 @@
+{
+  "current": "Default",
+  "presets": {
+    "Default": {
+      "logo_width": 56,
+      "logo_wordmark": "Megan",
+      "page_width": 1200,
+      "section_spacing": 80,
+      "cart_type": "drawer"
+    }
+  }
+}

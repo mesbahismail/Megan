@@ -1,0 +1,30 @@
+{%- comment -%}
+  Corner badges (NEW / HOT / -25% / ONLY 3 LEFT / SOLD OUT).
+  Params: product, variant (optional)
+{%- endcomment -%}
+{%- liquid
+  assign badge_variant = variant | default: product.selected_or_first_available_variant
+  assign product_tags = product.tags | join: '|' | downcase | split: '|'
+  assign new_tag = settings.badge_new_tag | downcase | strip
+  assign hot_tag = settings.badge_hot_tag | downcase | strip
+  assign low_stock = settings.badge_low_stock
+-%}
+{%- capture badge_html -%}
+  {%- if new_tag != blank and product_tags contains new_tag -%}
+    <span class="badge badge--new" style="z-index: 5">{{ 'products.badges.new' | t }}</span>
+  {%- endif -%}
+  {%- if hot_tag != blank and product_tags contains hot_tag -%}
+    <span class="badge badge--hot" style="z-index: 4">{{ 'products.badges.hot' | t }}</span>
+  {%- endif -%}
+  {%- if product.available == false -%}
+    <span class="badge badge--soldout" style="z-index: 3">{{ 'products.badges.sold_out' | t }}</span>
+  {%- elsif settings.badge_show_sale and product.compare_at_price > product.price -%}
+    {%- assign discount = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round -%}
+    <span class="badge badge--sale" style="z-index: 3">-{{ discount }}%</span>
+  {%- elsif low_stock > 0 and badge_variant.inventory_management == 'shopify' and badge_variant.inventory_quantity > 0 and badge_variant.inventory_quantity <= low_stock -%}
+    <span class="badge badge--low" style="z-index: 3">{{ 'products.badges.only_left' | t: quantity: badge_variant.inventory_quantity }}</span>
+  {%- endif -%}
+{%- endcapture -%}
+{%- if badge_html != blank -%}
+  <div class="badges">{{ badge_html }}</div>
+{%- endif -%}

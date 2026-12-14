@@ -1,0 +1,36 @@
+{
+  "sections": {
+    "intro": {
+      "type": "about-intro",
+      "settings": {
+        "title": "About us",
+        "text": "<p>Megan began in a small Copenhagen studio with one belief: everyday pieces should be honest, tactile and made to last.</p><p>Today we work with independent workshops across Europe to craft furniture, lighting and objects that bring calm, warmth and character to modern homes.</p>",
+        "show_scroll": true,
+        "padding_top": 60
+      }
+    },
+    "story": {
+      "type": "timeline",
+      "blocks": {
+        "m1": { "type": "milestone", "settings": { "year": "2009", "title": "Tue, 11 Oct", "text": "<p>The first Megan studio opens its doors in Copenhagen.</p>" } },
+        "m2": { "type": "milestone", "settings": { "year": "2010", "title": "Wed, 23 Jan", "text": "<p>Our first collection, designed with local makers.</p>" } },
+        "m3": { "type": "milestone", "settings": { "year": "2011", "title": "Oct 2011", "text": "<p>Megan is featured in its first design magazine.</p>" } },
+        "m4": { "type": "milestone", "settings": { "year": "2015", "title": "Mar 2015", "text": "<p>We now ship to over 30 countries worldwide.</p>" } },
+        "m5": { "type": "milestone", "settings": { "year": "2020", "title": "Sep 2020", "text": "<p>The AW20 collection launches with 40 new pieces.</p>" } }
+      },
+      "block_order": ["m1", "m2", "m3", "m4", "m5"],
+      "settings": { "title": "Our Story", "padding_top": 112 }
+    },
+    "quote": {
+      "type": "quote",
+      "settings": {
+        "grayscale": true,
+        "eyebrow": "Words from our design officer",
+        "quote": "The way to ratchet up our species is to get better things to more people, products with spirit and creativity.",
+        "author": "Megan Holm, Design Officer",
+        "padding_top": 60
+      }
+    }
+  },
+  "order": ["intro", "story", "quote"]
+}

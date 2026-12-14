@@ -1,0 +1,58 @@
+<section class="section account" style="--pt: 40px;">
+  <div class="page-width">
+    <div class="page-head">
+      <h1 class="h-display">{{ 'customer.account.title' | t }}</h1>
+      <a href="{{ routes.account_logout_url }}" class="btn btn--secondary btn--sm">{{ 'customer.log_out' | t }}</a>
+    </div>
+    <div class="account__layout">
+      <div class="panel account__panel">
+        <h2 class="h4">{{ 'customer.orders.title' | t }}</h2>
+        {%- paginate customer.orders by 20 -%}
+          {%- if customer.orders.size > 0 -%}
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'customer.orders.order_number' | t }}</th>
+                    <th scope="col">{{ 'customer.orders.date' | t }}</th>
+                    <th scope="col">{{ 'customer.orders.payment_status' | t }}</th>
+                    <th scope="col">{{ 'customer.orders.fulfillment_status' | t }}</th>
+                    <th scope="col" class="text-right">{{ 'customer.orders.total' | t }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {%- for order in customer.orders -%}
+                    <tr>
+                      <td><a href="{{ order.customer_url }}" class="link-arrow">{{ order.name }}</a></td>
+                      <td>{{ order.created_at | time_tag: format: 'date' }}</td>
+                      <td><span class="tag">{{ order.financial_status_label }}</span></td>
+                      <td>{{ order.fulfillment_status_label }}</td>
+                      <td class="text-right">{{ order.total_net_amount | money_with_currency }}</td>
+                    </tr>
+                  {%- endfor -%}
+                </tbody>
+              </table>
+            </div>
+            {%- render 'pagination', paginate: paginate -%}
+          {%- else -%}
+            <p class="text-muted">{{ 'customer.orders.none' | t }}</p>
+            <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary" style="margin-top: 20px">{{ 'general.continue_shopping' | t }}</a>
+          {%- endif -%}
+        {%- endpaginate -%}
+      </div>
+      <aside class="panel account__panel account__aside">
+        <h2 class="h4">{{ 'customer.account.details' | t }}</h2>
+        <p class="account__name">{{ customer.name }}</p>
+        <p class="text-muted">{{ customer.email }}</p>
+        {%- if customer.default_address -%}
+          <div class="account__address text-muted">{{ customer.default_address | format_address }}</div>
+        {%- endif -%}
+        <a href="{{ routes.account_addresses_url }}" class="link-arrow">{{ 'customer.account.view_addresses' | t }} ({{ customer.addresses_count }}) {% render 'icon', icon: 'arrow-right' %}</a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{ "name": "t:sections.account.name", "tag": "div", "settings": [] }
+{% endschema %}

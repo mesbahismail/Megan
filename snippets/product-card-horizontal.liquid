@@ -1,0 +1,36 @@
+{%- comment -%}
+  Horizontal product card (image left, actions inline).
+  Params: card_product {Object}
+{%- endcomment -%}
+{%- assign card_variant = card_product.selected_or_first_available_variant -%}
+<div class="hcard" data-product-card data-product-handle="{{ card_product.handle }}">
+  <div class="hcard__media">
+    {%- if card_product.featured_media -%}
+      {%- assign media_alt = card_product.featured_media.alt | default: card_product.title | escape -%}
+      {{- card_product.featured_media | image_url: width: 400 | image_tag: loading: 'lazy', widths: '150, 300, 400', sizes: '150px', alt: media_alt -}}
+    {%- else -%}
+      {{- 'product-3' | placeholder_svg_tag: 'placeholder-svg' -}}
+    {%- endif -%}
+  </div>
+  <div class="hcard__info">
+    <h3 class="hcard__title"><a href="{{ card_product.url }}">{{ card_product.title | escape }}</a></h3>
+    {%- render 'price', product: card_product -%}
+    <div class="hcard__actions">
+      {%- form 'product', card_product, data-product-form: '', novalidate: 'novalidate' -%}
+        <input type="hidden" name="id" value="{{ card_variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="btn btn--primary" {% unless card_variant.available %}disabled{% endunless %}>
+          {%- render 'icon', icon: 'cart-plus' -%}
+          <span>
+            {%- if card_variant.available -%}{{ 'products.product.add_to_cart_short' | t }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+          </span>
+        </button>
+      {%- endform -%}
+      {%- if settings.wishlist_enable -%}
+        <button type="button" class="circle-btn" data-wishlist-toggle="{{ card_product.handle }}" aria-pressed="false" aria-label="{{ 'products.wishlist.add' | t }}">
+          {%- render 'icon', icon: 'heart' -%}
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

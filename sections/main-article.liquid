@@ -1,0 +1,61 @@
+<article class="section main-article" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width page-width--narrow text-center">
+    <a href="{{ blog.url }}" class="product-back">{%- render 'icon', icon: 'chevron-left' -%}<span>{{ blog.title | escape }}</span></a>
+    <p class="eyebrow">{{ article.published_at | time_tag: format: 'date' }}{% if section.settings.show_author %} · {{ article.author }}{% endif %}</p>
+    <h1 class="h-display main-article__title">{{ article.title | escape }}</h1>
+  </div>
+  {%- if article.image -%}
+    <div class="page-width">
+      <div class="main-article__media">
+        {{- article.image | image_url: width: 2000 | image_tag: loading: 'eager', widths: '750, 1100, 1500, 2000', sizes: '(min-width: 1300px) 1200px, 100vw', alt: article.title -}}
+      </div>
+    </div>
+  {%- endif -%}
+  <div class="page-width page-width--narrow">
+    <div class="rte main-article__content">{{ article.content }}</div>
+    {%- if article.tags.size > 0 -%}
+      <div class="main-article__tags">
+        {%- for tag in article.tags -%}<a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="tag">{{ tag | escape }}</a>{%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if blog.comments_enabled? -%}
+      <div class="main-article__comments">
+        <h2 class="h4">{{ 'blogs.article.comments' | t: count: article.comments_count }}</h2>
+        {%- paginate article.comments by 10 -%}
+          {%- for comment in article.comments -%}
+            <div class="review-card">
+              <header class="review-card__head"><h3 class="review-card__author">{{ comment.author }}</h3><span class="text-muted">{{ comment.created_at | time_tag: format: 'date' }}</span></header>
+              <div class="review-card__text">{{ comment.content }}</div>
+            </div>
+          {%- endfor -%}
+          {%- render 'pagination', paginate: paginate -%}
+        {%- endpaginate -%}
+        {%- form 'new_comment', article, class: 'panel contact__panel main-article__form' -%}
+          <h3 class="h5">{{ 'blogs.article.comment_form_title' | t }}</h3>
+          {%- if form.posted_successfully? -%}
+            <p class="form-message form-message--success">{% if blog.moderated? %}{{ 'blogs.article.success_moderated' | t }}{% else %}{{ 'blogs.article.success' | t }}{% endif %}</p>
+          {%- endif -%}
+          {%- if form.errors -%}<div class="form-message form-message--error">{{ form.errors | default_errors }}</div>{%- endif -%}
+          <div class="contact__grid">
+            <div class="field"><label class="visually-hidden" for="CommentAuthor">{{ 'blogs.article.name' | t }}</label><input class="input" id="CommentAuthor" name="comment[author]" value="{{ form.author }}" required placeholder="{{ 'blogs.article.name' | t }}"></div>
+            <div class="field"><label class="visually-hidden" for="CommentEmail">{{ 'blogs.article.email' | t }}</label><input class="input" type="email" id="CommentEmail" name="comment[email]" value="{{ form.email }}" required placeholder="{{ 'blogs.article.email' | t }}"></div>
+            <div class="field field--full"><label class="visually-hidden" for="CommentBody">{{ 'blogs.article.message' | t }}</label><textarea class="textarea" id="CommentBody" name="comment[body]" required placeholder="{{ 'blogs.article.message' | t }}">{{ form.body }}</textarea></div>
+          </div>
+          <div class="contact__actions"><button type="submit" class="btn btn--primary">{{ 'blogs.article.post' | t }}</button></div>
+        {%- endform -%}
+      </div>
+    {%- endif -%}
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "t:sections.main_article.name",
+  "tag": "div",
+  "settings": [
+    { "type": "checkbox", "id": "show_author", "label": "t:sections.main_article.settings.show_author.label", "default": false },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 40 }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,118 @@
+{%- assign slide_count = section.blocks.size -%}
+<section class="section hero-section" style="--pt: {{ section.settings.padding_top }}px;">
+  <hero-slider
+    class="hero"
+    data-autoplay="{{ section.settings.autoplay }}"
+    data-speed="{{ section.settings.autoplay_speed }}"
+    style="--hero-height: {{ section.settings.height }}px; --autoplay-speed: {{ section.settings.autoplay_speed }}s;"
+    aria-roledescription="carousel"
+    aria-label="{{ 'sections.slideshow.label' | t }}"
+  >
+    <div class="hero__viewport">
+      <div class="hero__track" data-track>
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign loading = 'lazy'
+            if forloop.first and section.index < 3
+              assign loading = 'eager'
+            endif
+          -%}
+          <div
+            class="hero__slide{% if forloop.first %} is-active{% endif %}"
+            data-slide
+            role="group"
+            aria-roledescription="slide"
+            aria-label="{{ forloop.index }} / {{ slide_count }}"
+            {{ block.shopify_attributes }}
+          >
+            <div class="hero__content">
+              {%- if block.settings.title != blank -%}
+                <h2 class="hero__title">{{ block.settings.title | escape }}</h2>
+              {%- endif -%}
+              {%- if block.settings.subtitle != blank -%}
+                <p class="hero__text">{{ block.settings.subtitle | escape }}</p>
+              {%- endif -%}
+              {%- if block.settings.button_label != blank -%}
+                <a href="{{ block.settings.button_link | default: routes.all_products_collection_url }}" class="btn btn--primary btn--lg hero__btn">
+                  {{- block.settings.button_label | escape }} {% render 'icon', icon: 'arrow-right' -%}
+                </a>
+              {%- endif -%}
+            </div>
+            <div class="hero__media hero__media--{{ block.settings.image_fit }}">
+              {%- if block.settings.image != blank -%}
+                {%- assign image_alt = block.settings.image.alt | default: block.settings.title | escape -%}
+                {{- block.settings.image | image_url: width: 1600 | image_tag: loading: loading, fetchpriority: 'auto', widths: '480, 720, 960, 1200, 1600', sizes: '(min-width: 990px) 640px, 100vw', alt: image_alt -}}
+              {%- else -%}
+                {{- 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' -}}
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- if slide_count > 1 -%}
+      <button type="button" class="circle-btn hero__arrow hero__arrow--prev" data-prev aria-label="{{ 'sections.slideshow.previous' | t }}">
+        {%- render 'icon', icon: 'arrow-left' -%}
+      </button>
+      <button type="button" class="circle-btn hero__arrow hero__arrow--next" data-next aria-label="{{ 'sections.slideshow.next' | t }}">
+        {%- render 'icon', icon: 'arrow-right' -%}
+      </button>
+      <div class="hero__progress">
+        {%- for block in section.blocks -%}
+          <button type="button" class="hero__dot{% if forloop.first %} is-active{% endif %}" data-dot="{{ forloop.index0 }}" aria-label="{{ 'sections.slideshow.go_to' | t: index: forloop.index }}">
+            <span></span>
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </hero-slider>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.hero_slider.name",
+  "tag": "div",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "range", "id": "height", "min": 300, "max": 640, "step": 10, "unit": "px", "label": "t:sections.hero_slider.settings.height.label", "default": 380 },
+    { "type": "checkbox", "id": "autoplay", "label": "t:sections.hero_slider.settings.autoplay.label", "default": true },
+    { "type": "range", "id": "autoplay_speed", "min": 3, "max": 12, "step": 1, "unit": "s", "label": "t:sections.hero_slider.settings.autoplay_speed.label", "default": 6 },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 32 }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "t:sections.hero_slider.blocks.slide.name",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "t:sections.hero_slider.blocks.slide.settings.image.label", "info": "t:sections.hero_slider.blocks.slide.settings.image.info" },
+        {
+          "type": "select",
+          "id": "image_fit",
+          "label": "t:sections.hero_slider.blocks.slide.settings.image_fit.label",
+          "options": [
+            { "value": "contain", "label": "t:sections.hero_slider.blocks.slide.settings.image_fit.options__1.label" },
+            { "value": "cover", "label": "t:sections.hero_slider.blocks.slide.settings.image_fit.options__2.label" }
+          ],
+          "default": "contain"
+        },
+        { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Rico Divan Tonus" },
+        { "type": "text", "id": "subtitle", "label": "t:sections.all.subheading", "default": "Luxury meets ultimate sitting comfort" },
+        { "type": "text", "id": "button_label", "label": "t:sections.all.button_label", "default": "Discover" },
+        { "type": "url", "id": "button_link", "label": "t:sections.all.button_link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.hero_slider.presets.name",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide", "settings": { "title": "Catena Collection", "subtitle": "Modular comfort for every room" } },
+        { "type": "slide", "settings": { "title": "Hebe Lamp", "subtitle": "Sculpted light, softly diffused" } },
+        { "type": "slide", "settings": { "title": "Insert Coffee Table", "subtitle": "Solid ash, balanced proportions" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

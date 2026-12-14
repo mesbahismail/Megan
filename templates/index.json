@@ -1,0 +1,75 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-slider",
+      "blocks": {
+        "slide_1": { "type": "slide", "settings": { "image_fit": "contain", "title": "Rico Divan Tonus", "subtitle": "Luxury meets ultimate sitting comfort", "button_label": "Discover", "button_link": "shopify://collections/all" } },
+        "slide_2": { "type": "slide", "settings": { "image_fit": "contain", "title": "Catena Collection", "subtitle": "Modular comfort for every room", "button_label": "Discover", "button_link": "shopify://collections/all" } },
+        "slide_3": { "type": "slide", "settings": { "image_fit": "contain", "title": "Hebe Lamp", "subtitle": "Sculpted light, softly diffused", "button_label": "Discover", "button_link": "shopify://collections/all" } },
+        "slide_4": { "type": "slide", "settings": { "image_fit": "contain", "title": "Insert Coffee Table", "subtitle": "Solid ash, balanced proportions", "button_label": "Discover", "button_link": "shopify://collections/all" } }
+      },
+      "block_order": ["slide_1", "slide_2", "slide_3", "slide_4"],
+      "settings": { "height": 380, "autoplay": true, "autoplay_speed": 6, "padding_top": 32 }
+    },
+    "bestsellers": {
+      "type": "featured-collection",
+      "settings": { "title": "Bestsellers", "products_to_show": 8, "columns": 4, "show_view_all": true, "padding_top": 72 }
+    },
+    "why_us": {
+      "type": "features",
+      "blocks": {
+        "feature_1": { "type": "feature", "settings": { "icon": "truck", "title": "Fast Delivery", "text": "<p>Free white-glove delivery on every order, straight to the room of your choice.</p>" } },
+        "feature_2": { "type": "feature", "settings": { "icon": "award", "title": "High Quality", "text": "<p>Solid woods, natural fabrics and craftsmanship made to be lived with for decades.</p>" } },
+        "feature_3": { "type": "feature", "settings": { "icon": "headset", "title": "24/7 Support", "text": "<p>Our interior advisors are here day and night to help you choose with confidence.</p>" } }
+      },
+      "block_order": ["feature_1", "feature_2", "feature_3"],
+      "settings": { "title": "Why us?", "padding_top": 80 }
+    },
+    "coming_soon": {
+      "type": "coming-soon",
+      "settings": {
+        "eyebrow": "Coming soon",
+        "title": "Introducing our AW20 Collection",
+        "text": "<p>Soft textures, warm woods and sculptural silhouettes for the colder season.</p>",
+        "button_label": "Discover",
+        "products_to_show": 6,
+        "card_button": "notify",
+        "padding_top": 80
+      }
+    },
+    "collections": {
+      "type": "collection-list",
+      "blocks": {
+        "collection_1": { "type": "collection", "settings": { "title": "Sofas & Daybeds" } },
+        "collection_2": { "type": "collection", "settings": { "title": "Lighting" } },
+        "collection_3": { "type": "collection", "settings": { "title": "Storage & Shelves" } },
+        "collection_4": { "type": "collection", "settings": { "title": "Accessories & Decorations" } }
+      },
+      "block_order": ["collection_1", "collection_2", "collection_3", "collection_4"],
+      "settings": { "title": "Our Collections", "padding_top": 80 }
+    },
+    "reviews": {
+      "type": "testimonials",
+      "blocks": {
+        "review_1": { "type": "testimonial", "settings": { "title": "Excellent Quality", "rating": 5, "author": "Sophie L.", "text": "<p>The sofa arrived beautifully wrapped and looks even better than the photos. Worth every penny.</p>" } },
+        "review_2": { "type": "testimonial", "settings": { "title": "Beautiful Furniture", "rating": 5, "author": "Daniel K.", "text": "<p>Solid, comfortable and so well made. Delivery was quick and the team was lovely.</p>" } },
+        "review_3": { "type": "testimonial", "settings": { "title": "Aesthetic Design", "rating": 5, "author": "Amira R.", "text": "<p>Every piece feels considered. Our living room finally feels finished.</p>" } },
+        "review_4": { "type": "testimonial", "settings": { "title": "Thoughtful Service", "rating": 5, "author": "Jonas P.", "text": "<p>They helped me pick the right fabric over chat — the result is perfect.</p>" } },
+        "review_5": { "type": "testimonial", "settings": { "title": "Built to Last", "rating": 4, "author": "Clara M.", "text": "<p>Two years in and our dining table still looks brand new.</p>" } },
+        "review_6": { "type": "testimonial", "settings": { "title": "Calm & Cosy", "rating": 5, "author": "Leo T.", "text": "<p>The lounge chair is my favourite reading spot. Soft, deep and supportive.</p>" } }
+      },
+      "block_order": ["review_1", "review_2", "review_3", "review_4", "review_5", "review_6"],
+      "settings": { "title": "Customer reviews", "padding_top": 80 }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "title": "Weekly Newsletter",
+        "text": "<p>New arrivals, styling notes and early access to collections — delivered every Friday.</p>",
+        "button_label": "Subscribe",
+        "padding_top": 80
+      }
+    }
+  },
+  "order": ["hero", "bestsellers", "why_us", "coming_soon", "collections", "reviews", "newsletter"]
+}

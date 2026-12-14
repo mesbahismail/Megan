@@ -1,0 +1,52 @@
+<section class="section account" style="--pt: 40px;">
+  <div class="page-width">
+    <a href="{{ routes.account_url }}" class="product-back">{%- render 'icon', icon: 'chevron-left' -%}<span>{{ 'customer.account.return' | t }}</span></a>
+    <div class="page-head">
+      <h1 class="h-display">{{ 'customer.addresses.title' | t }}</h1>
+      <button type="button" class="btn btn--primary" data-address-toggle="AddressNew" aria-expanded="false" aria-controls="AddressNew">{%- render 'icon', icon: 'plus' -%}{{ 'customer.addresses.add_new' | t }}</button>
+    </div>
+
+    <div class="panel account__panel address-form" id="AddressNew" hidden>
+      <h2 class="h4">{{ 'customer.addresses.add_new' | t }}</h2>
+      {%- form 'customer_address', customer.new_address -%}
+        {%- render 'address-fields', form: form, id: 'new' -%}
+        <div class="address-form__actions">
+          <button type="submit" class="btn btn--primary">{{ 'customer.addresses.add' | t }}</button>
+          <button type="button" class="btn btn--secondary" data-address-toggle="AddressNew">{{ 'customer.addresses.cancel' | t }}</button>
+        </div>
+      {%- endform -%}
+    </div>
+
+    {%- paginate customer.addresses by 12 -%}
+      <div class="address-grid">
+        {%- for address in customer.addresses -%}
+          <div class="panel account__panel address-card">
+            {%- if address == customer.default_address -%}<span class="tag">{{ 'customer.addresses.default' | t }}</span>{%- endif -%}
+            <div class="account__address">{{ address | format_address }}</div>
+            <div class="address-card__actions">
+              <button type="button" class="btn btn--secondary btn--sm" data-address-toggle="AddressEdit-{{ address.id }}" aria-expanded="false" aria-controls="AddressEdit-{{ address.id }}">{{ 'customer.addresses.edit' | t }}</button>
+              <form action="{{ address.url }}" method="post" data-confirm="{{ 'customer.addresses.delete_confirm' | t }}">
+                <input type="hidden" name="_method" value="delete">
+                <button type="submit" class="btn btn--secondary btn--sm">{{ 'customer.addresses.delete' | t }}</button>
+              </form>
+            </div>
+            <div class="address-form" id="AddressEdit-{{ address.id }}" hidden>
+              {%- form 'customer_address', address -%}
+                {%- render 'address-fields', form: form, id: address.id -%}
+                <div class="address-form__actions">
+                  <button type="submit" class="btn btn--primary btn--sm">{{ 'customer.addresses.update' | t }}</button>
+                  <button type="button" class="btn btn--secondary btn--sm" data-address-toggle="AddressEdit-{{ address.id }}">{{ 'customer.addresses.cancel' | t }}</button>
+                </div>
+              {%- endform -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+      {%- render 'pagination', paginate: paginate -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{ "name": "t:sections.addresses.name", "tag": "div", "settings": [] }
+{% endschema %}

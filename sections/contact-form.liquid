@@ -1,0 +1,49 @@
+<section class="section contact" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width page-width--narrow">
+    <div class="panel contact__panel">
+      {%- if section.settings.title != blank -%}<h2 class="section-title">{{ section.settings.title | escape }}</h2>{%- endif -%}
+      {%- form 'contact', id: 'ContactForm', class: 'contact__form' -%}
+        {%- if form.posted_successfully? -%}
+          <p class="form-message form-message--success" role="status">{{ 'templates.contact.form.post_success' | t }}</p>
+        {%- elsif form.errors -%}
+          <div class="form-message form-message--error" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        <div class="contact__grid">
+          <div class="field">
+            <label class="visually-hidden" for="ContactName">{{ 'templates.contact.form.name' | t }}</label>
+            <input class="input" type="text" id="ContactName" name="contact[name]" autocomplete="name" value="{{ form.name }}" placeholder="{{ 'templates.contact.form.name' | t }}">
+          </div>
+          <div class="field">
+            <label class="visually-hidden" for="ContactEmail">{{ 'templates.contact.form.email' | t }}</label>
+            <input class="input" type="email" id="ContactEmail" name="contact[email]" autocomplete="email" required value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}" placeholder="{{ 'templates.contact.form.email' | t }}">
+          </div>
+          <div class="field field--full">
+            <label class="visually-hidden" for="ContactPhone">{{ 'templates.contact.form.phone' | t }}</label>
+            <input class="input" type="tel" id="ContactPhone" name="contact[phone]" autocomplete="tel" value="{{ form.phone }}" placeholder="{{ 'templates.contact.form.phone' | t }}">
+          </div>
+          <div class="field field--full">
+            <label class="visually-hidden" for="ContactBody">{{ 'templates.contact.form.comment' | t }}</label>
+            <textarea class="textarea" rows="6" id="ContactBody" name="contact[body]" placeholder="{{ 'templates.contact.form.comment' | t }}">{{ form.body }}</textarea>
+          </div>
+        </div>
+        <div class="contact__actions">
+          <button type="submit" class="btn btn--primary btn--lg">{{ 'templates.contact.form.send' | t }} {% render 'icon', icon: 'arrow-right' %}</button>
+        </div>
+      {%- endform -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.contact_form.name",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Get in touch" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 48 }
+  ],
+  "presets": [
+    { "name": "t:sections.contact_form.presets.name" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,25 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "header": {
+      "type": "header",
+      "blocks": {
+        "collection_1": { "type": "collection", "settings": { "title": "Sofas & Daybeds" } },
+        "collection_2": { "type": "collection", "settings": { "title": "Lighting" } },
+        "collection_3": { "type": "collection", "settings": { "title": "Storage & Shelves" } },
+        "collection_4": { "type": "collection", "settings": { "title": "Accessories & Decorations" } }
+      },
+      "block_order": ["collection_1", "collection_2", "collection_3", "collection_4"],
+      "settings": {
+        "menu": "main-menu",
+        "secondary_menu": "footer",
+        "sticky": true,
+        "transparent_on_account": true,
+        "show_language": true,
+        "show_country": true
+      }
+    }
+  },
+  "order": ["header"]
+}

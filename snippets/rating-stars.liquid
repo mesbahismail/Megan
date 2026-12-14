@@ -1,0 +1,22 @@
+{%- comment -%} Params: rating {Number 0-5}, scale {Number, default 5} {%- endcomment -%}
+{%- liquid
+  assign scale = scale | default: 5
+  assign rating_value = rating | times: 1.0
+  if scale != 5
+    assign rating_value = rating_value | divided_by: scale | times: 5
+  endif
+-%}
+<span class="stars" role="img" aria-label="{{ 'products.reviews.rating_label' | t: rating: rating_value, max: 5 }}">
+  {%- for i in (1..5) -%}
+    {%- liquid
+      assign star_class = ''
+      assign threshold = i | minus: 0.5
+      if rating_value < threshold
+        assign star_class = 'is-empty'
+      elsif rating_value < i
+        assign star_class = 'is-half'
+      endif
+    -%}
+    {%- render 'icon', icon: 'star', class: star_class -%}
+  {%- endfor -%}
+</span>

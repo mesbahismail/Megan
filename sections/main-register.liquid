@@ -1,0 +1,50 @@
+<section class="auth">
+  {%- render 'auth-background', image: section.settings.image -%}
+  <div class="auth__card">
+    <h1 class="auth__title">{{ section.settings.title | escape }}</h1>
+    {%- form 'create_customer', novalidate: 'novalidate', class: 'auth__form' -%}
+      {%- if form.errors -%}<div class="form-message form-message--error">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <div class="auth__split">
+        <div class="field">
+          <label class="visually-hidden" for="RegisterFirstName">{{ 'customer.register.first_name' | t }}</label>
+          <input class="input" type="text" name="customer[first_name]" id="RegisterFirstName" autocomplete="given-name" placeholder="{{ 'customer.register.first_name' | t }}">
+        </div>
+        <div class="field">
+          <label class="visually-hidden" for="RegisterLastName">{{ 'customer.register.last_name' | t }}</label>
+          <input class="input" type="text" name="customer[last_name]" id="RegisterLastName" autocomplete="family-name" placeholder="{{ 'customer.register.last_name' | t }}">
+        </div>
+      </div>
+      <div class="field">
+        <label class="visually-hidden" for="RegisterEmail">{{ 'customer.login_page.email' | t }}</label>
+        <input class="input" type="email" name="customer[email]" id="RegisterEmail" autocomplete="email" required placeholder="{{ 'customer.login_page.email' | t }}"{% if form.errors contains 'email' %} aria-invalid="true"{% endif %}>
+      </div>
+      <div class="field">
+        <label class="visually-hidden" for="RegisterPassword">{{ 'customer.login_page.password' | t }}</label>
+        <input class="input" type="password" name="customer[password]" id="RegisterPassword" autocomplete="new-password" required placeholder="{{ 'customer.login_page.password' | t }}"{% if form.errors contains 'password' %} aria-invalid="true"{% endif %}>
+      </div>
+      <div class="auth__row">
+        <label class="checkbox">
+          <input type="checkbox" name="customer[accepts_marketing]" value="true">
+          <span class="checkbox__box">{%- render 'icon', icon: 'check' -%}</span>
+          <span>{{ 'customer.register.newsletter' | t }}</span>
+        </label>
+        <button type="submit" class="btn btn--primary btn--lg">{{ 'customer.register.submit' | t }}</button>
+      </div>
+    {%- endform -%}
+    <div class="auth__foot">
+      {{ 'customer.register.have_account' | t }}
+      <a href="{{ routes.account_login_url }}" class="link-arrow">{{ 'customer.login_page.sign_in' | t }} {% render 'icon', icon: 'arrow-right' %}</a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.auth.register_name",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:sections.auth.settings.image.label" },
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Create account" }
+  ]
+}
+{% endschema %}

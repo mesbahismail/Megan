@@ -1,0 +1,12 @@
+<section class="section not-found" style="--pt: 60px;">
+  <div class="page-width page-width--narrow text-center">
+    <p class="not-found__code">404</p>
+    <h1 class="h2">{{ 'templates.404.title' | t }}</h1>
+    <p class="lead">{{ 'templates.404.subtext' | t }}</p>
+    <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary btn--lg">{{ 'general.continue_shopping' | t }} {% render 'icon', icon: 'arrow-right' %}</a>
+  </div>
+</section>
+
+{% schema %}
+{ "name": "t:sections.main_404.name", "tag": "div", "settings": [] }
+{% endschema %}

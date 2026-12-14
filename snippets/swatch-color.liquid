@@ -1,0 +1,29 @@
+{%- comment -%}
+  Outputs a CSS colour for an option value.
+  Order: native Shopify swatch colour → theme "swatch colours" mapping → the value name itself.
+  Params: value {product_option_value|String}
+{%- endcomment -%}
+{%- liquid
+  assign swatch_css = ''
+  if value.swatch.color
+    assign swatch_css = value.swatch.color
+  endif
+  if swatch_css == blank
+    assign value_label = value.name | default: value
+    assign needle = value_label | append: '' | downcase | strip
+    assign swatch_lines = settings.swatch_colors | newline_to_br | split: '<br />'
+    for swatch_line in swatch_lines
+      assign swatch_parts = swatch_line | split: ':'
+      assign swatch_key = swatch_parts.first | downcase | strip
+      if swatch_key == needle
+        assign swatch_css = swatch_parts.last | strip
+        break
+      endif
+    endfor
+  endif
+  if swatch_css == blank
+    assign value_label = value.name | default: value
+    assign swatch_css = value_label | append: '' | downcase | remove: ' ' | remove: '-'
+  endif
+  echo swatch_css
+-%}

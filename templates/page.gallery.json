@@ -1,0 +1,25 @@
+{
+  "sections": {
+    "gallery": {
+      "type": "gallery",
+      "blocks": {
+        "g1": { "type": "image", "settings": { "category": "Christmas 2020", "caption": "" } },
+        "g2": { "type": "image", "settings": { "category": "Christmas 2020", "caption": "" } },
+        "g3": { "type": "image", "settings": { "category": "AW20", "caption": "" } },
+        "g4": { "type": "image", "settings": { "category": "Living AW20", "caption": "" } },
+        "g5": { "type": "image", "settings": { "category": "AW20", "caption": "" } },
+        "g6": { "type": "image", "settings": { "category": "Campaigns", "caption": "" } }
+      },
+      "block_order": ["g1", "g2", "g3", "g4", "g5", "g6"],
+      "settings": {
+        "title": "Gallery",
+        "is_page_title": true,
+        "more_heading": "More?",
+        "more_text": "Follow us on Instagram",
+        "more_button_label": "Follow",
+        "padding_top": 32
+      }
+    }
+  },
+  "order": ["gallery"]
+}

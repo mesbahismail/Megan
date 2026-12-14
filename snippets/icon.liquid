@@ -1,0 +1,93 @@
+{%- comment -%}
+  Inline icon set. Params: icon {String}, class {String}
+{%- endcomment -%}
+{%- capture attrs -%}class="icon icon--{{ icon }} {{ class }}" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"{%- endcapture -%}
+{%- capture stroke -%}fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"{%- endcapture -%}
+{%- case icon -%}
+  {%- when 'menu' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M4 9h16M4 15.5h10"/></svg>
+  {%- when 'search' -%}
+    <svg {{ attrs }} {{ stroke }}><circle cx="13.75" cy="10.25" r="6.25"/><path d="M9.3 14.7 4 20"/></svg>
+  {%- when 'account' -%}
+    <svg {{ attrs }} {{ stroke }}><circle cx="12" cy="8" r="3.75"/><path d="M5 20.25v-1.5A4.75 4.75 0 0 1 9.75 14h4.5A4.75 4.75 0 0 1 19 18.75v1.5z"/></svg>
+  {%- when 'heart' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M12 20s-7.5-4.6-7.5-10.4A4.35 4.35 0 0 1 8.85 5.25c1.4 0 2.55.65 3.15 1.75.6-1.1 1.75-1.75 3.15-1.75a4.35 4.35 0 0 1 4.35 4.35C19.5 15.4 12 20 12 20z"/></svg>
+  {%- when 'heart-filled' -%}
+    <svg {{ attrs }} {{ stroke }}><path fill="currentColor" d="M12 20s-7.5-4.6-7.5-10.4A4.35 4.35 0 0 1 8.85 5.25c1.4 0 2.55.65 3.15 1.75.6-1.1 1.75-1.75 3.15-1.75a4.35 4.35 0 0 1 4.35 4.35C19.5 15.4 12 20 12 20z"/></svg>
+  {%- when 'cart' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M2.75 4h2.1l2.2 10.35a1.6 1.6 0 0 0 1.57 1.27h8.36a1.6 1.6 0 0 0 1.56-1.25L20.25 7.5H5.6"/><path d="M9.5 10.25h7M10 12.75h5.5"/><circle cx="9.25" cy="19.5" r="1.25"/><circle cx="16.75" cy="19.5" r="1.25"/></svg>
+  {%- when 'cart-plus' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M2.75 5h2.1l2 9.6a1.6 1.6 0 0 0 1.57 1.27h7.86a1.6 1.6 0 0 0 1.56-1.25l1.1-5.12"/><path d="M5.3 8h7.2M8.25 11.25h6.25"/><path d="M18.25 2.75v5.5M15.5 5.5H21"/><circle cx="9" cy="19.75" r="1.25"/><circle cx="16.25" cy="19.75" r="1.25"/></svg>
+  {%- when 'chevron-down' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="m7 10 5 5 5-5"/></svg>
+  {%- when 'chevron-left' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="m14.5 6-6 6 6 6"/></svg>
+  {%- when 'chevron-right' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="m9.5 6 6 6-6 6"/></svg>
+  {%- when 'arrow-left' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></svg>
+  {%- when 'arrow-right' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>
+  {%- when 'arrow-down' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M12 4.5v15M6 13.5l6 6 6-6"/></svg>
+  {%- when 'close' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+  {%- when 'plus' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M12 5.5v13M5.5 12h13"/></svg>
+  {%- when 'minus' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M5.5 12h13"/></svg>
+  {%- when 'check' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+  {%- when 'ai' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M10.5 6.5c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M18.5 3c.25 1.5 1 2.25 2.5 2.5-1.5.25-2.25 1-2.5 2.5-.25-1.5-1-2.25-2.5-2.5 1.5-.25 2.25-1 2.5-2.5z"/></svg>
+  {%- when 'mic' -%}
+    <svg {{ attrs }} {{ stroke }}><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.75 11.25a6.25 6.25 0 0 0 12.5 0M12 17.5V21"/></svg>
+  {%- when 'filter' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M3.5 7h17M7 12h10M10 17h4"/></svg>
+  {%- when 'truck' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M1.75 9h4M2.75 12.25h3M3.75 15.5h2"/><path d="M7.75 16.5V7.25c0-.69.56-1.25 1.25-1.25h6.5c.69 0 1.25.56 1.25 1.25v9.25M16.75 9.5h2.4c.4 0 .78.19 1.01.52l1.84 2.6c.15.21.23.46.23.72v2.41c0 .41-.34.75-.75.75h-1.23M12.4 16.5h1.85"/><circle cx="10.4" cy="16.75" r="1.9"/><circle cx="17.65" cy="16.75" r="1.9"/></svg>
+  {%- when 'award' -%}
+    <svg {{ attrs }} {{ stroke }}><circle cx="12" cy="9.25" r="5.75"/><path d="m9.6 9.3 1.7 1.7 3.2-3.2"/><path d="M8.6 13.9 7.5 21l4.5-2.6 4.5 2.6-1.1-7.1"/></svg>
+  {%- when 'headset' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M4.5 14.5V12a7.5 7.5 0 0 1 15 0v2.5"/><rect x="3.75" y="12.75" width="4" height="5.75" rx="1.5"/><rect x="16.25" y="12.75" width="4" height="5.75" rx="1.5"/><path d="M18.25 18.5c0 1.66-1.34 2.75-3 2.75h-2.5"/></svg>
+  {%- when 'mail' -%}
+    <svg {{ attrs }} {{ stroke }}><rect x="2.75" y="5" width="18.5" height="14" rx="2"/><path d="m3.25 6 8.75 7 8.75-7M3.5 18.25l6.4-6.1M20.5 18.25l-6.4-6.1"/></svg>
+  {%- when 'bell' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M6.25 16.5v-5.25a5.75 5.75 0 0 1 11.5 0v5.25l1.5 1.75H4.75z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+  {%- when 'rocket' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M13.6 15.6 8.4 10.4c2.4-4.6 6.3-7.4 11.85-7.65-.25 5.55-3.05 9.45-7.65 11.85z"/><path d="M8.4 10.4 4.5 10.2l2.8-3.3 4.1-.1M13.6 15.6l.2 3.9 3.3-2.8.1-4.1"/><circle cx="15.4" cy="8.6" r="1.4"/><path d="M6.5 15.25 3.5 18.5M8.75 17.5l-2.5 3M5 13 3 15"/></svg>
+  {%- when 'grid' -%}
+    <svg {{ attrs }}><rect x="5" y="5" width="5.5" height="5.5" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="5.5" height="5.5" rx="1.6" fill="currentColor"/><rect x="5" y="13.5" width="5.5" height="5.5" rx="1.6" fill="currentColor"/><rect x="13.5" y="13.5" width="5.5" height="5.5" rx="1.6" fill="currentColor"/></svg>
+  {%- when 'list' -%}
+    <svg {{ attrs }}><rect x="4" y="5.5" width="16" height="5" rx="1.6" fill="currentColor"/><rect x="4" y="13.5" width="16" height="5" rx="1.6" fill="currentColor"/></svg>
+  {%- when 'star' -%}
+    <svg {{ attrs }}><path fill="currentColor" d="M12 2.9l2.73 5.86 6.42.74-4.76 4.38 1.27 6.34L12 17.04l-5.66 3.18 1.27-6.34L2.85 9.5l6.42-.74z"/></svg>
+  {%- when 'leaf' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M5 19c0-8.5 5-14 15-14 0 10-5.5 15-14 15"/><path d="M5 19c3-4 6-6.5 9.5-8.5"/></svg>
+  {%- when 'shield' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M12 3 4.75 5.75v5.6c0 4.45 3.05 8.3 7.25 9.65 4.2-1.35 7.25-5.2 7.25-9.65v-5.6z"/><path d="m9 12 2.2 2.2L15.25 10"/></svg>
+  {%- when 'return' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M4.5 9.5h11a4.5 4.5 0 0 1 0 9H9"/><path d="M8.5 5.5l-4 4 4 4"/></svg>
+  {%- when 'gift' -%}
+    <svg {{ attrs }} {{ stroke }}><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.25c0 .41.34.75.75.75h12.5c.41 0 .75-.34.75-.75V12M12 8v12M12 8S10.9 3.75 8.25 4.4C6.4 4.85 7 8 9 8M12 8s1.1-4.25 3.75-3.6C17.6 4.85 17 8 15 8"/></svg>
+  {%- when 'lock' -%}
+    <svg {{ attrs }} {{ stroke }}><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.25 10.5V8a3.75 3.75 0 0 1 7.5 0v2.5"/></svg>
+  {%- when 'trash' -%}
+    <svg {{ attrs }} {{ stroke }}><path d="M4.5 7h15M9.5 7V4.75h5V7M6.5 7l.9 12.25c.05.7.63 1.25 1.33 1.25h6.54c.7 0 1.28-.55 1.33-1.25L17.5 7"/></svg>
+  {%- when 'instagram' -%}
+    <svg {{ attrs }} {{ stroke }}><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>
+  {%- when 'facebook' -%}
+    <svg {{ attrs }}><path fill="currentColor" d="M18.5 3h-13A2.5 2.5 0 0 0 3 5.5v13A2.5 2.5 0 0 0 5.5 21h6.9v-6.6h-2.2v-2.6h2.2V9.9c0-2.2 1.35-3.45 3.33-3.45.95 0 1.77.07 2.01.1v2.33h-1.38c-1.08 0-1.29.51-1.29 1.27v1.65h2.58l-.34 2.6h-2.24V21h3.43A2.5 2.5 0 0 0 21 18.5v-13A2.5 2.5 0 0 0 18.5 3z"/></svg>
+  {%- when 'twitter' -%}
+    <svg {{ attrs }}><path fill="currentColor" d="M17.75 3.5h2.9l-6.34 7.25L21.75 20.5h-5.84l-4.57-5.98-5.23 5.98h-2.9l6.78-7.75L2.75 3.5h5.99l4.13 5.46zm-1.02 15.28h1.61L7.97 5.13H6.24z"/></svg>
+  {%- when 'pinterest' -%}
+    <svg {{ attrs }}><path fill="currentColor" d="M12 2.5a9.5 9.5 0 0 0-3.46 18.35c-.08-.75-.16-1.9.03-2.72l1.12-4.76s-.28-.57-.28-1.41c0-1.32.77-2.31 1.72-2.31.81 0 1.2.61 1.2 1.34 0 .82-.52 2.04-.79 3.17-.22.95.48 1.72 1.41 1.72 1.7 0 3-1.79 3-4.37 0-2.28-1.64-3.88-3.98-3.88-2.71 0-4.3 2.03-4.3 4.13 0 .82.32 1.7.71 2.18.08.09.09.18.07.27l-.27 1.08c-.04.18-.14.21-.32.13-1.19-.55-1.93-2.29-1.93-3.69 0-3 2.18-5.76 6.29-5.76 3.3 0 5.87 2.35 5.87 5.5 0 3.28-2.07 5.92-4.94 5.92-.96 0-1.87-.5-2.18-1.09l-.59 2.26c-.21.83-.79 1.86-1.18 2.49A9.5 9.5 0 1 0 12 2.5z"/></svg>
+  {%- when 'tiktok' -%}
+    <svg {{ attrs }}><path fill="currentColor" d="M16.6 3h-3.1v12.2a2.75 2.75 0 1 1-2.75-2.75c.28 0 .55.04.8.12V9.4a5.9 5.9 0 1 0 5.05 5.84V9.05a7.6 7.6 0 0 0 4.4 1.4V7.33A4.4 4.4 0 0 1 16.6 3z"/></svg>
+  {%- when 'youtube' -%}
+    <svg {{ attrs }}><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.3 5 12 5 12 5s-6.3 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.7 19 12 19 12 19s6.3 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>
+  {%- when 'globe' -%}
+    <svg {{ attrs }} {{ stroke }}><circle cx="12" cy="12" r="8.75"/><path d="M3.5 12h17M12 3.25c2.3 2.4 3.4 5.3 3.4 8.75S14.3 18.35 12 20.75C9.7 18.35 8.6 15.45 8.6 12S9.7 5.65 12 3.25z"/></svg>
+  {%- else -%}
+    <svg {{ attrs }} {{ stroke }}><circle cx="12" cy="12" r="8"/></svg>
+{%- endcase -%}

@@ -1,0 +1,57 @@
+{%- comment -%}
+  Language / currency pill selectors.
+  Params: type {String} 'language' | 'country', id {String}
+{%- endcomment -%}
+{%- assign form_id = 'Localization-' | append: type | append: '-' | append: id -%}
+{%- form 'localization', id: form_id, class: 'disclosure' -%}
+  <localization-form>
+    <button
+      type="button"
+      class="pill pill--xs"
+      aria-expanded="false"
+      aria-controls="{{ form_id }}-list"
+      data-disclosure-toggle
+    >
+      {%- if type == 'language' -%}
+        <span class="visually-hidden">{{ 'general.localization.language' | t }}</span>
+        {{- localization.language.endonym_name | slice: 0, 3 | upcase -}}
+      {%- else -%}
+        <span class="visually-hidden">{{ 'general.localization.currency' | t }}</span>
+        {{- localization.country.currency.iso_code -}}
+      {%- endif -%}
+      {%- render 'icon', icon: 'chevron-down' -%}
+    </button>
+    <ul id="{{ form_id }}-list" class="disclosure__list" role="list" hidden>
+      {%- if type == 'language' -%}
+        {%- for language in localization.available_languages -%}
+          <li>
+            <button
+              type="submit"
+              name="language_code"
+              value="{{ language.iso_code }}"
+              class="disclosure__option"
+              lang="{{ language.iso_code }}"
+              {% if language.iso_code == localization.language.iso_code %}aria-current="true"{% endif %}
+            >
+              {{ language.endonym_name | capitalize }}
+            </button>
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for country in localization.available_countries -%}
+          <li>
+            <button
+              type="submit"
+              name="country_code"
+              value="{{ country.iso_code }}"
+              class="disclosure__option"
+              {% if country.iso_code == localization.country.iso_code %}aria-current="true"{% endif %}
+            >
+              {{ country.name }} <span>{{ country.currency.iso_code }} {{ country.currency.symbol }}</span>
+            </button>
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </localization-form>
+{%- endform -%}

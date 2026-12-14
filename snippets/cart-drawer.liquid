@@ -1,0 +1,60 @@
+{%- comment -%} Slide-in cart. Re-rendered through the Section Rendering API (sections/cart-drawer.liquid). {%- endcomment -%}
+<cart-drawer class="drawer cart-drawer" id="CartDrawer">
+  <div class="drawer__overlay" data-drawer-close></div>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="CartDrawerTitle" tabindex="-1">
+    <div class="cart-drawer__inner" id="CartDrawerInner">
+      <div class="cart-drawer__head">
+        <h2 class="cart-drawer__title" id="CartDrawerTitle">
+          {{- 'sections.cart.title' | t -}}
+          {%- if cart.item_count > 0 %}<span>{{ cart.item_count }}</span>{% endif -%}
+        </h2>
+        <button type="button" class="close-btn" data-drawer-close aria-label="{{ 'accessibility.close' | t }}">
+          {%- render 'icon', icon: 'close' -%}
+        </button>
+      </div>
+
+      <div class="cart-drawer__body">
+        {%- if cart.item_count > 0 -%}
+          <ul class="cart-items" role="list">
+            {%- for item in cart.items -%}
+              {%- render 'cart-line', item: item, index: forloop.index -%}
+            {%- endfor -%}
+          </ul>
+          {%- if settings.cart_show_note -%}
+            <cart-note class="cart-note">
+              <label class="label" for="CartDrawerNote">{{ 'sections.cart.note' | t }}</label>
+              <textarea id="CartDrawerNote" class="textarea" name="note" data-cart-note>{{ cart.note }}</textarea>
+            </cart-note>
+          {%- endif -%}
+        {%- else -%}
+          <div class="cart-empty">
+            <div class="icon-orb">{%- render 'icon', icon: 'cart' -%}</div>
+            <h3 class="h4">{{ 'sections.cart.empty' | t }}</h3>
+            <p>{{ 'sections.cart.empty_text' | t }}</p>
+            <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary">
+              {{- 'general.continue_shopping' | t }} {% render 'icon', icon: 'arrow-right' -%}
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if cart.item_count > 0 -%}
+        <div class="cart-drawer__foot">
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <p class="cart-drawer__note">{{ discount.title | escape }} (−{{ discount.total_allocated_amount | money }})</p>
+          {%- endfor -%}
+          <div class="cart-total">
+            <span class="cart-total__label">{{ 'sections.cart.total' | t }}</span>
+            <span class="cart-total__value">{{ cart.total_price | money }}</span>
+          </div>
+          <form action="{{ routes.cart_url }}" method="post" id="CartDrawerForm">
+            <button type="submit" name="checkout" class="btn btn--primary btn--xl btn--block">
+              {{- 'sections.cart.checkout' | t }} {% render 'icon', icon: 'arrow-right' -%}
+            </button>
+          </form>
+          <p class="cart-drawer__note cart-drawer__note--taxes">{{ 'sections.cart.taxes_and_shipping' | t }}</p>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</cart-drawer>

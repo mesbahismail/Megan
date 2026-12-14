@@ -1,0 +1,53 @@
+<section class="section features" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width">
+    <div class="panel features__panel">
+      {%- if section.settings.title != blank -%}
+        <h2 class="section-title reveal">{{ section.settings.title | escape }}</h2>
+      {%- endif -%}
+      <div class="features__grid" style="--columns: {{ section.blocks.size | at_most: 4 }};">
+        {%- for block in section.blocks -%}
+          <div class="feature reveal" style="--reveal-delay: {{ forloop.index0 | times: 0.1 }}s" {{ block.shopify_attributes }}>
+            <div class="icon-orb feature__orb">{%- render 'icon', icon: block.settings.icon -%}</div>
+            <h3 class="feature__title">{{ block.settings.title | escape }}</h3>
+            {%- if block.settings.text != blank -%}
+              <div class="feature__text">{{ block.settings.text }}</div>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.features.name",
+  "tag": "div",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Why us?" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 80 }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "t:sections.features.blocks.feature.name",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "t:sections.all.icon", "options": [ { "value": "truck", "label": "Delivery truck" }, { "value": "award", "label": "Quality badge" }, { "value": "headset", "label": "Support headset" }, { "value": "leaf", "label": "Leaf" }, { "value": "shield", "label": "Shield" }, { "value": "return", "label": "Return" }, { "value": "gift", "label": "Gift" }, { "value": "lock", "label": "Lock" }, { "value": "rocket", "label": "Rocket" }, { "value": "heart", "label": "Heart" }, { "value": "mail", "label": "Mail" }, { "value": "star", "label": "Star" } ], "default": "truck" },
+        { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Fast Delivery" },
+        { "type": "richtext", "id": "text", "label": "t:sections.all.text", "default": "<p>Free white-glove delivery on every order, straight to the room of your choice.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.features.presets.name",
+      "blocks": [
+        { "type": "feature", "settings": { "icon": "truck", "title": "Fast Delivery", "text": "<p>Free white-glove delivery on every order, straight to the room of your choice.</p>" } },
+        { "type": "feature", "settings": { "icon": "award", "title": "High Quality", "text": "<p>Solid woods, natural fabrics and craftsmanship made to be lived with for decades.</p>" } },
+        { "type": "feature", "settings": { "icon": "headset", "title": "24/7 Support", "text": "<p>Our interior advisors are here day and night to help you choose with confidence.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

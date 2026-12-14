@@ -1,0 +1,181 @@
+{%- liquid
+  assign overlay = false
+  if section.settings.transparent_on_account and template.directory == 'customers'
+    if template.name == 'login' or template.name == 'register' or template.name == 'reset_password' or template.name == 'activate_account'
+      assign overlay = true
+    endif
+  endif
+  assign show_language = false
+  if section.settings.show_language and localization.available_languages.size > 1
+    assign show_language = true
+  endif
+  assign show_country = false
+  if section.settings.show_country and localization.available_countries.size > 1
+    assign show_country = true
+  endif
+  assign wishlist_url = settings.wishlist_page | default: '/pages/wishlist'
+-%}
+
+<sticky-header
+  class="header-wrapper{% if section.settings.sticky %} header-wrapper--sticky{% endif %}{% if overlay %} header-wrapper--overlay{% endif %}"
+  style="--header-logo-width: {{ settings.logo_width }}px; --logo-width: {{ settings.logo_width }}px;"
+>
+  <header class="header page-width">
+    <div class="header__left">
+      <button
+        type="button"
+        class="pill header__menu-btn"
+        data-drawer-open="MenuDrawer"
+        aria-controls="MenuDrawer"
+        aria-expanded="false"
+      >
+        {%- render 'icon', icon: 'menu' -%}
+        <span>{{ 'sections.header.menu' | t }}</span>
+      </button>
+
+      <button type="button" class="header__icon header__search-toggle" data-search-toggle aria-label="{{ 'general.search.search' | t }}" aria-expanded="false">
+        {%- render 'icon', icon: 'search' -%}
+      </button>
+
+      <predictive-search class="header__search" data-results-id="PredictiveResults">
+        <form action="{{ routes.search_url }}" method="get" role="search" class="pill search-pill">
+          {%- render 'icon', icon: 'search' -%}
+          <label class="visually-hidden" for="HeaderSearch">{{ 'general.search.search' | t }}</label>
+          <input
+            id="HeaderSearch"
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ 'general.search.search' | t }}"
+            autocomplete="off"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-controls="PredictiveResults"
+            aria-expanded="false"
+          >
+          <input type="hidden" name="options[prefix]" value="last">
+        </form>
+        <div id="PredictiveResults" class="predictive-search" role="listbox" hidden data-results></div>
+      </predictive-search>
+    </div>
+
+    <a href="{{ routes.root_url }}" class="header__logo" aria-label="{{ shop.name | escape }}">
+      {%- if request.page_type == 'index' -%}<h1 class="visually-hidden">{{ shop.name }}</h1>{%- endif -%}
+      {%- render 'logo', uid: 'header' -%}
+    </a>
+
+    <div class="header__right">
+      {%- if shop.customer_accounts_enabled -%}
+        <a href="{{ routes.account_url }}" class="header__icon header__account" aria-label="{{ 'sections.header.account' | t }}">
+          {%- render 'icon', icon: 'account' -%}
+        </a>
+      {%- endif -%}
+      {%- if settings.wishlist_enable -%}
+        <a href="{{ wishlist_url }}" class="header__icon" aria-label="{{ 'sections.header.wishlist' | t }}">
+          {%- render 'icon', icon: 'heart' -%}
+          <span class="wish-dot" data-wishlist-dot hidden></span>
+        </a>
+      {%- endif -%}
+      <a
+        href="{{ routes.cart_url }}"
+        class="header__icon header__cart"
+        {% if settings.cart_type == 'drawer' %}data-drawer-open="CartDrawer" aria-controls="CartDrawer"{% endif %}
+        aria-label="{{ 'sections.header.cart' | t }}"
+      >
+        {%- render 'icon', icon: 'cart' -%}
+        <span class="cart-count" data-cart-count data-count="{{ cart.item_count }}" aria-hidden="true">{{ cart.item_count }}</span>
+        <span class="visually-hidden" data-cart-count-label>{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
+      </a>
+    </div>
+  </header>
+</sticky-header>
+
+{%- render 'menu-drawer', show_language: show_language, show_country: show_country -%}
+{%- if settings.cart_type == 'drawer' -%}
+  {%- render 'cart-drawer' -%}
+{%- endif -%}
+
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Organization",
+    "name": {{ shop.name | json }},
+    "url": {{ request.origin | append: routes.root_url | json }}
+  }
+</script>
+
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "class": "section-header",
+  "tag": "div",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "main-menu",
+      "label": "t:sections.header.settings.menu.label"
+    },
+    {
+      "type": "link_list",
+      "id": "secondary_menu",
+      "default": "footer",
+      "label": "t:sections.header.settings.secondary_menu.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "default": true,
+      "label": "t:sections.header.settings.sticky.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_on_account",
+      "default": true,
+      "label": "t:sections.header.settings.transparent_on_account.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.header_localization.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language",
+      "default": true,
+      "label": "t:sections.header.settings.show_language.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_country",
+      "default": true,
+      "label": "t:sections.header.settings.show_country.label",
+      "info": "t:sections.header.settings.show_country.info"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "t:sections.header.blocks.collection.name",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "t:sections.header.blocks.collection.settings.collection.label"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.header.blocks.collection.settings.title.label"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.header.blocks.collection.settings.image.label",
+          "info": "t:sections.header.blocks.collection.settings.image.info"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

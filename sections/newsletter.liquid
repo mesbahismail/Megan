@@ -1,0 +1,44 @@
+<section class="section newsletter" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width">
+    <div class="panel newsletter__panel">
+      <div class="icon-orb newsletter__orb reveal">{%- render 'icon', icon: 'mail' -%}</div>
+      <h2 class="section-title reveal">{{ section.settings.title | escape }}</h2>
+      {%- if section.settings.text != blank -%}
+        <div class="section-subtitle newsletter__text reveal">{{ section.settings.text }}</div>
+      {%- endif -%}
+      {%- form 'customer', id: 'NewsletterForm', class: 'newsletter__form reveal' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        {%- if form.posted_successfully? -%}
+          <p class="form-message form-message--success">{{ 'newsletter.success' | t }}</p>
+        {%- else -%}
+          <div class="newsletter__row">
+            <label class="visually-hidden" for="NewsletterEmail-{{ section.id }}">{{ 'newsletter.label' | t }}</label>
+            <input id="NewsletterEmail-{{ section.id }}" class="input" type="email" name="contact[email]" required autocomplete="email" placeholder="{{ 'newsletter.label' | t }}" {% if form.errors %}aria-invalid="true"{% endif %}>
+            <button type="submit" class="btn btn--primary btn--lg">
+              {{- section.settings.button_label | escape }} {% render 'icon', icon: 'arrow-right' -%}
+            </button>
+          </div>
+          {%- if form.errors -%}
+            <p class="form-message form-message--error">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.newsletter.name",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Weekly Newsletter" },
+    { "type": "richtext", "id": "text", "label": "t:sections.all.text", "default": "<p>New arrivals, styling notes and early access to collections — delivered every Friday.</p>" },
+    { "type": "text", "id": "button_label", "label": "t:sections.all.button_label", "default": "Subscribe" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 80 }
+  ],
+  "presets": [
+    { "name": "t:sections.newsletter.presets.name" }
+  ]
+}
+{% endschema %}

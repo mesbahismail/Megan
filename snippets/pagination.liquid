@@ -1,0 +1,20 @@
+{%- comment -%} Params: paginate {%- endcomment -%}
+{%- if paginate.pages > 1 -%}
+  <nav class="pager pagination" aria-label="{{ 'general.pagination.label' | t }}">
+    {%- if paginate.previous and paginate.pages > 5 -%}
+      <a class="pager__item" href="{{ paginate.previous.url }}" aria-label="{{ 'general.pagination.previous' | t }}">{%- render 'icon', icon: 'chevron-left' -%}</a>
+    {%- endif -%}
+    {%- for part in paginate.parts -%}
+      {%- if part.is_link -%}
+        <a class="pager__item" href="{{ part.url }}" aria-label="{{ 'general.pagination.page' | t: number: part.title }}">{{ part.title }}</a>
+      {%- elsif part.title == paginate.current_page -%}
+        <span class="pager__item" aria-current="page">{{ part.title }}</span>
+      {%- else -%}
+        <span class="pager__item pager__item--gap">&hellip;</span>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if paginate.next and paginate.pages > 5 -%}
+      <a class="pager__item" href="{{ paginate.next.url }}" aria-label="{{ 'general.pagination.next' | t }}">{%- render 'icon', icon: 'chevron-right' -%}</a>
+    {%- endif -%}
+  </nav>
+{%- endif -%}

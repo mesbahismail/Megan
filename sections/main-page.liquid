@@ -1,0 +1,16 @@
+<section class="section main-page" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width page-width--narrow">
+    <h1 class="h-display text-center main-page__title">{{ page.title | escape }}</h1>
+    <div class="rte main-page__content">{{ page.content }}</div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main_page.name",
+  "tag": "div",
+  "settings": [
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 48 }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,86 @@
+{%- comment -%}
+  Cart line item card (drawer + cart page).
+  Params: item {line_item}, index {Number}
+{%- endcomment -%}
+{%- liquid
+  assign product_tags = item.product.tags | join: '|' | downcase | split: '|'
+  assign new_tag = settings.badge_new_tag | downcase | strip
+  assign swatch_names = settings.swatch_option_names | downcase | split: ','
+-%}
+<li class="cart-item" data-cart-item data-key="{{ item.key }}" data-line="{{ index }}">
+  <a href="{{ item.url }}" class="cart-item__media" tabindex="-1" aria-hidden="true">
+    {%- if item.image -%}
+      {%- assign item_alt = item.image.alt | default: item.product.title | escape -%}
+      {{- item.image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '130, 260, 300', sizes: '130px', alt: item_alt -}}
+    {%- else -%}
+      {{- 'product-1' | placeholder_svg_tag: 'placeholder-svg' -}}
+    {%- endif -%}
+    {%- if new_tag != blank and product_tags contains new_tag -%}
+      <span class="badges"><span class="badge badge--new">{{ 'products.badges.new' | t }}</span></span>
+    {%- endif -%}
+  </a>
+
+  <div class="cart-item__info">
+    <h3 class="cart-item__title"><a href="{{ item.url }}">{{ item.product.title | escape }}</a></h3>
+    <div class="cart-item__price">
+      {{- item.final_price | money -}}
+      {%- if item.original_price > item.final_price -%}<s>{{ item.original_price | money }}</s>{%- endif -%}
+    </div>
+
+    {%- capture extra_options -%}
+      {%- unless item.product.has_only_default_variant -%}
+        {%- for option in item.options_with_values -%}
+          {%- assign option_name = option.name | downcase | strip -%}
+          {%- assign is_swatch = false -%}
+          {%- for swatch_name in swatch_names -%}
+            {%- assign swatch_clean = swatch_name | strip -%}
+            {%- if swatch_clean == option_name -%}{%- assign is_swatch = true -%}{%- endif -%}
+          {%- endfor -%}
+          {%- unless is_swatch -%}<span>{{ option.name }}: {{ option.value }}</span> {% endunless -%}
+        {%- endfor -%}
+      {%- endunless -%}
+      {%- for property in item.properties -%}
+        {%- assign first_char = property.first | slice: 0 -%}
+        {%- if property.last != blank and first_char != '_' -%}<span>{{ property.first }}: {{ property.last }}</span> {% endif -%}
+      {%- endfor -%}
+      {%- if item.selling_plan_allocation -%}<span>{{ item.selling_plan_allocation.selling_plan.name }}</span>{%- endif -%}
+    {%- endcapture -%}
+    {%- if extra_options != blank -%}
+      <p class="cart-item__options">{{ extra_options }}</p>
+    {%- endif -%}
+
+    {%- for discount in item.line_level_discount_allocations -%}
+      <p class="cart-item__options">{{ discount.discount_application.title | escape }} (−{{ discount.amount | money }})</p>
+    {%- endfor -%}
+
+    <div class="cart-item__bottom">
+      {%- render 'card-swatches', product: item.product, variant: item.variant, limit: 4 -%}
+      <div class="cart-item__qty">
+        <span class="label" aria-hidden="true">{{ 'sections.cart.qty' | t }}</span>
+        <quantity-input class="qty">
+          <button class="qty__btn" name="minus" type="button" aria-label="{{ 'products.product.quantity.decrease' | t: product: item.product.title }}">
+            {%- render 'icon', icon: 'minus' -%}
+          </button>
+          <input
+            class="qty__input"
+            type="number"
+            name="updates[]"
+            value="{{ item.quantity }}"
+            min="0"
+            {% if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny' %}max="{{ item.variant.inventory_quantity }}"{% endif %}
+            data-cart-quantity
+            data-key="{{ item.key }}"
+            aria-label="{{ 'products.product.quantity.input_label' | t: product: item.product.title }}"
+          >
+          <button class="qty__btn qty__btn--plus" name="plus" type="button" aria-label="{{ 'products.product.quantity.increase' | t: product: item.product.title }}">
+            {%- render 'icon', icon: 'plus' -%}
+          </button>
+        </quantity-input>
+      </div>
+    </div>
+  </div>
+
+  <a href="{{ item.url_to_remove }}" class="cart-item__remove" data-cart-remove data-key="{{ item.key }}" aria-label="{{ 'sections.cart.remove_title' | t: title: item.title }}">
+    {%- render 'icon', icon: 'close' -%}
+  </a>
+</li>

@@ -1,0 +1,24 @@
+{
+  "type": "custom.overlay",
+  "name": "Overlays",
+  "sections": {
+    "newsletter_popup": {
+      "type": "newsletter-popup",
+      "settings": {
+        "enable": true,
+        "home_only": true,
+        "delay": 8,
+        "frequency": 14,
+        "heading": "Inspire your Inbox",
+        "text": "<p>New collections, interior stories and members-only offers. No spam, ever.</p>",
+        "consent_label": "I agree to receive newsletters",
+        "button_label": "Subscribe"
+      }
+    },
+    "voice_search": {
+      "type": "voice-search",
+      "settings": { "enable": true }
+    }
+  },
+  "order": ["newsletter_popup", "voice_search"]
+}

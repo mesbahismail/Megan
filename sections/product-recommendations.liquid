@@ -1,0 +1,30 @@
+<product-recommendations
+  class="section product-recommendations"
+  style="--pt: {{ section.settings.padding_top }}px;"
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.products_to_show }}&intent=related"
+>
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    <div class="page-width">
+      {%- if section.settings.title != blank -%}
+        <div class="section-head"><h2 class="section-title">{{ section.settings.title | escape }}</h2></div>
+      {%- endif -%}
+      <div class="product-grid" style="--columns: {{ section.settings.products_to_show | at_most: 4 }};">
+        {%- for product in recommendations.products -%}
+          <div class="reveal" style="--reveal-delay: {{ forloop.index0 | times: 0.08 }}s">{%- render 'product-card', card_product: product -%}</div>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+</product-recommendations>
+
+{% schema %}
+{
+  "name": "t:sections.product_recommendations.name",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "People also bought" },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 8, "step": 1, "label": "t:sections.featured_collection.settings.products_to_show.label", "default": 4 },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 80 }
+  ]
+}
+{% endschema %}

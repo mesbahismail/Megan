@@ -1,0 +1,25 @@
+{%- comment -%}
+  Collection card with text left and product image right.
+  Params: tile_collection, title, image, index, total, sizes
+{%- endcomment -%}
+{%- liquid
+  assign tile_title = title | default: tile_collection.title | default: 'Collection'
+  assign tile_title_html = tile_title | escape | replace: ' &amp; ', '<br>&amp; '
+  assign tile_image = image | default: tile_collection.featured_image
+  assign tile_url = tile_collection.url | default: routes.collections_url
+-%}
+<a href="{{ tile_url }}" class="collection-tile">
+  <div class="collection-tile__text">
+    <h3 class="collection-tile__title">{{ tile_title_html }}</h3>
+    {%- if total > 1 -%}
+      <p class="collection-tile__count" data-index="{{ index }}"><span></span>{{ total }}</p>
+    {%- endif -%}
+  </div>
+  <div class="collection-tile__media">
+    {%- if tile_image -%}
+      {{- tile_image | image_url: width: 700 | image_tag: loading: 'lazy', widths: '300, 450, 600, 700', sizes: sizes, alt: '' -}}
+    {%- else -%}
+      {{- 'collection-1' | placeholder_svg_tag: 'placeholder-svg' -}}
+    {%- endif -%}
+  </div>
+</a>

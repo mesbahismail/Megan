@@ -1,0 +1,112 @@
+{%- liquid
+  assign review_blocks = section.blocks | where: 'type', 'review'
+  assign detail_blocks = section.blocks | where: 'type', 'detail'
+  assign app_blocks = section.blocks | where: 'type', '@app'
+  assign per_page = section.settings.reviews_per_page
+  assign last_mod = per_page | minus: 1
+
+  assign rating_value = product.metafields.reviews.rating.value.rating
+  assign rating_scale = product.metafields.reviews.rating.value.scale_max | default: 5
+  assign rating_count = product.metafields.reviews.rating_count.value
+  if rating_value == blank and review_blocks.size > 0
+    assign rating_total = 0
+    for review in review_blocks
+      assign rating_total = rating_total | plus: review.settings.rating
+    endfor
+    assign rating_value = rating_total | times: 1.0 | divided_by: review_blocks.size
+    assign rating_scale = 5
+  endif
+  if rating_count == blank
+    assign rating_count = review_blocks.size
+  endif
+  assign show_reviews = false
+  if section.settings.show_reviews
+    if review_blocks.size > 0 or app_blocks.size > 0
+      assign show_reviews = true
+    endif
+  endif
+-%}
+<section class="section product-details" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width">
+    <div class="details{% unless show_reviews %} details--no-reviews{% endunless %}">
+      {%- if show_reviews -%}
+        <div class="details__reviews">
+          <div class="details__reviews-head">
+            <h2 class="details__title">{{ section.settings.reviews_title | escape }} <span>{{ rating_count }}</span></h2>
+            {%- if rating_value != blank -%}{%- render 'rating-stars', rating: rating_value, scale: rating_scale -%}{%- endif -%}
+          </div>
+          {%- for block in app_blocks -%}
+            <div class="details__app" {{ block.shopify_attributes }}>{% render block %}</div>
+          {%- endfor -%}
+          {%- if review_blocks.size > 0 -%}
+            <m-slider class="slider details__slider" data-pager>
+              <div class="slider__track" data-slider-track>
+                {%- for block in review_blocks -%}
+                  {%- assign mod = forloop.index0 | modulo: per_page -%}
+                  {%- if mod == 0 -%}<div class="details__review-page">{%- endif -%}
+                  <article class="review-card" {{ block.shopify_attributes }}>
+                    <header class="review-card__head">
+                      <h3 class="review-card__author">{{ block.settings.author | escape }}</h3>
+                      {%- render 'rating-stars', rating: block.settings.rating -%}
+                    </header>
+                    <div class="review-card__text">{{ block.settings.text }}</div>
+                  </article>
+                  {%- if mod == last_mod or forloop.last -%}</div>{%- endif -%}
+                {%- endfor -%}
+              </div>
+              <nav class="pager details__pager" data-slider-pager aria-label="{{ 'general.slider.pagination' | t }}"></nav>
+            </m-slider>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="details__more">
+        <h2 class="details__title">{{ section.settings.details_title | escape }}</h2>
+        <div class="details__grid">
+          {%- for block in detail_blocks -%}
+            {%- if block.settings.text != blank -%}
+              <div class="details__item" {{ block.shopify_attributes }}>
+                <h3 class="label details__label">{{ block.settings.heading | escape }}</h3>
+                <div class="details__text">{{ block.settings.text }}</div>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.product_details.name",
+  "tag": "div",
+  "settings": [
+    { "type": "checkbox", "id": "show_reviews", "label": "t:sections.product_details.settings.show_reviews.label", "default": true },
+    { "type": "text", "id": "reviews_title", "label": "t:sections.product_details.settings.reviews_title.label", "default": "Reviews" },
+    { "type": "range", "id": "reviews_per_page", "min": 1, "max": 4, "step": 1, "label": "t:sections.product_details.settings.reviews_per_page.label", "default": 2 },
+    { "type": "text", "id": "details_title", "label": "t:sections.product_details.settings.details_title.label", "default": "More Details" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 60 }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "detail",
+      "name": "t:sections.product_details.blocks.detail.name",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "t:sections.all.heading", "default": "Dimensions" },
+        { "type": "richtext", "id": "text", "label": "t:sections.all.text", "info": "t:sections.product_details.blocks.detail.settings.text.info", "default": "<p>Size: W: 87 x H: 79 x D: 81.5 cm<br>Seat height: 41 cm<br>Backrest height: 38 cm</p>" }
+      ]
+    },
+    {
+      "type": "review",
+      "name": "t:sections.product_details.blocks.review.name",
+      "settings": [
+        { "type": "text", "id": "author", "label": "t:sections.testimonials.blocks.testimonial.settings.author.label", "default": "Ahmet Duncan" },
+        { "type": "range", "id": "rating", "min": 1, "max": 5, "step": 1, "label": "t:sections.testimonials.blocks.testimonial.settings.rating.label", "default": 5 },
+        { "type": "richtext", "id": "text", "label": "t:sections.all.text", "default": "<p>Beautifully made and incredibly comfortable. It's become everyone's favourite seat.</p>" }
+      ]
+    }
+  ]
+}
+{% endschema %}

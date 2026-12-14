@@ -1,0 +1,81 @@
+{%- liquid
+  assign per_page = section.settings.products_per_page
+  assign highlight = section.settings.highlight_position
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  assign show_facets = false
+  if section.settings.enable_filtering or section.settings.enable_sorting
+    assign show_facets = true
+  endif
+-%}
+<section class="section main-collection" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width">
+    <div class="collection-hero">
+      <div class="collection-hero__text">
+        <h1 class="h-display collection-hero__title">{{ collection.title | escape }}</h1>
+        {%- if section.settings.tabs_menu.links.size > 0 -%}
+          <nav class="collection-tabs no-scrollbar" aria-label="{{ 'products.facets.categories' | t }}">
+            {%- for link in section.settings.tabs_menu.links -%}
+              <a href="{{ link.url }}" class="collection-tabs__link"{% if link.current or link.url == collection.url %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+            {%- endfor -%}
+          </nav>
+        {%- endif -%}
+        {%- if section.settings.show_description and collection.description != blank -%}
+          <div class="collection-hero__desc rte">{{ collection.description }}</div>
+        {%- endif -%}
+      </div>
+      {%- if show_facets -%}
+        {%- render 'facets', results: collection, url: collection.url, enable_filtering: section.settings.enable_filtering, enable_sorting: section.settings.enable_sorting, sort_by: sort_by -%}
+      {%- endif -%}
+    </div>
+
+    {%- render 'active-filters', results: collection -%}
+
+    {%- paginate collection.products by per_page -%}
+      {%- if collection.products.size > 0 -%}
+        <div class="product-grid collection-grid" id="ProductGrid-{{ section.id }}" style="--columns: {{ section.settings.columns }};">
+          {%- for product in collection.products -%}
+            {%- liquid
+              assign card_layout = 'default'
+              if highlight > 0 and forloop.index == highlight and paginate.current_page == 1
+                assign card_layout = 'featured'
+              endif
+              assign lazy = true
+              if forloop.index <= 4
+                assign lazy = false
+              endif
+            -%}
+            {%- if card_layout == 'featured' -%}
+              {%- render 'product-card', card_product: product, layout: 'featured', sizes: '(min-width: 990px) 560px, 100vw', lazy: lazy -%}
+            {%- else -%}
+              <div class="reveal">{%- render 'product-card', card_product: product, lazy: lazy -%}</div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        {%- render 'pagination', paginate: paginate -%}
+      {%- else -%}
+        <div class="empty-state">
+          <div class="icon-orb">{%- render 'icon', icon: 'search' -%}</div>
+          <h2 class="h4">{{ 'sections.collection.empty' | t }}</h2>
+          <a href="{{ collection.url }}" class="btn btn--secondary">{{ 'products.facets.clear_all' | t }}</a>
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main_collection.name",
+  "tag": "div",
+  "settings": [
+    { "type": "link_list", "id": "tabs_menu", "label": "t:sections.main_collection.settings.tabs_menu.label", "info": "t:sections.main_collection.settings.tabs_menu.info" },
+    { "type": "checkbox", "id": "show_description", "label": "t:sections.main_collection.settings.show_description.label", "default": false },
+    { "type": "range", "id": "products_per_page", "min": 8, "max": 48, "step": 1, "label": "t:sections.main_collection.settings.products_per_page.label", "default": 15 },
+    { "type": "range", "id": "columns", "min": 3, "max": 5, "step": 1, "label": "t:sections.featured_collection.settings.columns.label", "default": 4 },
+    { "type": "range", "id": "highlight_position", "min": 0, "max": 12, "step": 1, "label": "t:sections.main_collection.settings.highlight_position.label", "info": "t:sections.main_collection.settings.highlight_position.info", "default": 5 },
+    { "type": "checkbox", "id": "enable_filtering", "label": "t:sections.main_collection.settings.enable_filtering.label", "default": true },
+    { "type": "checkbox", "id": "enable_sorting", "label": "t:sections.main_collection.settings.enable_sorting.label", "default": true },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 48 }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,35 @@
+{%- if section.settings.enable -%}
+  <voice-search class="voice-search" data-search-url="{{ routes.search_url }}" data-lang="{{ request.locale.iso_code }}">
+    <button type="button" class="voice-fab" data-voice-open aria-label="{{ 'general.voice.open' | t }}" hidden>
+      {%- render 'icon', icon: 'ai' -%}
+    </button>
+    <div class="voice" data-voice-panel>
+      <div class="voice__overlay" data-voice-close></div>
+      <div class="voice__sheet" role="dialog" aria-modal="true" aria-labelledby="VoiceTitle">
+        <p class="voice__title" id="VoiceTitle" aria-live="polite" data-voice-title>{{ 'general.voice.prompt' | t }}</p>
+        <div class="voice__bars" aria-hidden="true">
+          {%- assign bar_heights = '22,58,40,58,36,28,58,88,100,48,58,40,58,70,108,58' | split: ',' -%}
+          {%- for h in bar_heights -%}
+            <span class="voice__bar" style="--h: {{ h }}px; animation-delay: -{{ forloop.index | times: 0.07 }}s"></span>
+          {%- endfor -%}
+        </div>
+        <button type="button" class="voice__close" data-voice-close aria-label="{{ 'accessibility.close' | t }}">{%- render 'icon', icon: 'close' -%}</button>
+      </div>
+    </div>
+  </voice-search>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.voice_search.name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable",
+      "label": "t:sections.voice_search.settings.enable.label",
+      "info": "t:sections.voice_search.settings.enable.info",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

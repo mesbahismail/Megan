@@ -1,0 +1,68 @@
+<section class="section account" style="--pt: 40px;">
+  <div class="page-width">
+    <a href="{{ routes.account_url }}" class="product-back">{%- render 'icon', icon: 'chevron-left' -%}<span>{{ 'customer.account.return' | t }}</span></a>
+    <div class="page-head">
+      <h1 class="h-display">{{ 'customer.order.title' | t: name: order.name }}</h1>
+      {%- assign order_date = order.created_at | time_tag: format: 'date_at_time' -%}
+      <p class="text-muted">{{ 'customer.order.date_html' | t: date: order_date }}</p>
+    </div>
+    {%- if order.cancelled -%}
+      {%- assign cancelled_date = order.cancelled_at | time_tag: format: 'date_at_time' -%}
+      <p class="form-message form-message--error">{{ 'customer.order.cancelled_html' | t: date: cancelled_date }} — {{ order.cancel_reason_label }}</p>
+    {%- endif -%}
+    <div class="account__layout">
+      <div class="panel account__panel">
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'customer.order.product' | t }}</th>
+                <th scope="col">{{ 'customer.order.price' | t }}</th>
+                <th scope="col">{{ 'customer.order.quantity' | t }}</th>
+                <th scope="col" class="text-right">{{ 'customer.order.total' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for line_item in order.line_items -%}
+                <tr>
+                  <td>
+                    <a href="{{ line_item.url }}">{{ line_item.title }}</a>
+                    {%- if line_item.fulfillment -%}<br><small class="text-muted">{{ line_item.fulfillment.created_at | time_tag: format: 'date' }}{% if line_item.fulfillment.tracking_url %} · <a href="{{ line_item.fulfillment.tracking_url }}">{{ 'customer.order.track_shipment' | t }}</a>{% endif %}</small>{%- endif -%}
+                  </td>
+                  <td>{{ line_item.final_price | money }}</td>
+                  <td>{{ line_item.quantity }}</td>
+                  <td class="text-right">{{ line_item.final_line_price | money }}</td>
+                </tr>
+              {%- endfor -%}
+            </tbody>
+            <tfoot>
+              <tr><td colspan="3">{{ 'customer.order.subtotal' | t }}</td><td class="text-right">{{ order.line_items_subtotal_price | money }}</td></tr>
+              {%- for discount_application in order.cart_level_discount_applications -%}
+                <tr><td colspan="3">{{ discount_application.title }}</td><td class="text-right">-{{ discount_application.total_allocated_amount | money }}</td></tr>
+              {%- endfor -%}
+              {%- for shipping_method in order.shipping_methods -%}
+                <tr><td colspan="3">{{ 'customer.order.shipping' | t }} ({{ shipping_method.title }})</td><td class="text-right">{{ shipping_method.price | money }}</td></tr>
+              {%- endfor -%}
+              {%- for tax_line in order.tax_lines -%}
+                <tr><td colspan="3">{{ 'customer.order.tax' | t }} ({{ tax_line.title }} {{ tax_line.rate | times: 100 }}%)</td><td class="text-right">{{ tax_line.price | money }}</td></tr>
+              {%- endfor -%}
+              <tr class="table__total"><td colspan="3">{{ 'customer.order.total' | t }}</td><td class="text-right">{{ order.total_net_amount | money_with_currency }}</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+      <aside class="panel account__panel account__aside">
+        <h2 class="h5">{{ 'customer.order.billing_address' | t }}</h2>
+        <p class="text-muted"><span class="tag">{{ order.financial_status_label }}</span></p>
+        <div class="account__address text-muted">{{ order.billing_address | format_address }}</div>
+        <h2 class="h5" style="margin-top: 28px">{{ 'customer.order.shipping_address' | t }}</h2>
+        <p class="text-muted"><span class="tag">{{ order.fulfillment_status_label }}</span></p>
+        <div class="account__address text-muted">{{ order.shipping_address | format_address }}</div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{ "name": "t:sections.order.name", "tag": "div", "settings": [] }
+{% endschema %}

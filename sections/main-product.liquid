@@ -1,0 +1,284 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign swatch_names = settings.swatch_option_names | downcase | split: ','
+  assign low_stock = settings.badge_low_stock
+  assign form_id = 'ProductForm-' | append: section.id
+  assign back_url = collection.url | default: routes.all_products_collection_url
+-%}
+
+<section class="section main-product" style="--pt: {{ section.settings.padding_top }}px;" data-section="{{ section.id }}">
+  <div class="page-width">
+    {%- if section.settings.show_back_link -%}
+      <a href="{{ back_url }}" class="product-back">
+        {%- render 'icon', icon: 'chevron-left' -%}<span>{{ 'products.product.back' | t }}</span>
+      </a>
+    {%- endif -%}
+
+    <product-info class="product" data-url="{{ product.url }}" data-section="{{ section.id }}">
+      <media-gallery class="product__gallery">
+        <div class="product__stage">
+          <div class="product__slides" data-gallery-track>
+            {%- for media in product.media -%}
+              <div class="product__slide{% if media.id == current_variant.featured_media.id or forloop.first and current_variant.featured_media == blank %} is-active{% endif %}" data-media-id="{{ media.id }}">
+                {%- case media.media_type -%}
+                  {%- when 'image' -%}
+                    {%- liquid
+                      assign media_alt = media.alt | default: product.title | escape
+                      assign loading = 'lazy'
+                      if forloop.first
+                        assign loading = 'eager'
+                      endif
+                    -%}
+                    {{- media | image_url: width: 1600 | image_tag: loading: loading, widths: '480, 720, 960, 1200, 1600', sizes: '(min-width: 990px) 620px, 100vw', alt: media_alt -}}
+                  {%- when 'external_video', 'video' -%}
+                    <div class="product__video">{{ media | media_tag: image_size: '1200x', autoplay: false, loop: false, controls: true }}</div>
+                  {%- when 'model' -%}
+                    <div class="product__video">{{ media | media_tag: image_size: '1200x', toggleable: true }}</div>
+                {%- endcase -%}
+              </div>
+            {%- else -%}
+              <div class="product__slide is-active">{{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}</div>
+            {%- endfor -%}
+          </div>
+          {%- if product.media.size > 1 -%}
+            <button type="button" class="circle-btn product__arrow product__arrow--prev" data-gallery-prev aria-label="{{ 'general.slider.previous' | t }}">{%- render 'icon', icon: 'arrow-left' -%}</button>
+            <button type="button" class="circle-btn product__arrow product__arrow--next" data-gallery-next aria-label="{{ 'general.slider.next' | t }}">{%- render 'icon', icon: 'arrow-right' -%}</button>
+            <div class="product__counter" aria-hidden="true"><span data-gallery-index>1</span> / {{ product.media.size }}</div>
+          {%- endif -%}
+        </div>
+      </media-gallery>
+
+      <div class="product__info">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'stock' -%}
+              {%- liquid
+                assign show_stock = false
+                if current_variant.inventory_management == 'shopify' and current_variant.inventory_quantity > 0 and current_variant.inventory_quantity <= low_stock
+                  assign show_stock = true
+                endif
+              -%}
+              <div class="product__stock" data-stock {{ block.shopify_attributes }}>
+                <span class="tag tag--lg"{% unless show_stock %} hidden{% endunless %} data-stock-badge>
+                  {{- 'products.product.only_left' | t: quantity: current_variant.inventory_quantity -}}
+                </span>
+              </div>
+            {%- when 'title' -%}
+              <h1 class="product__title" {{ block.shopify_attributes }}>{{ product.title | escape }}</h1>
+            {%- when 'price' -%}
+              <div class="product__price" data-product-price {{ block.shopify_attributes }}>
+                {%- render 'price', product: product, variant: current_variant -%}
+              </div>
+            {%- when 'sku' -%}
+              <p class="product__sku" data-sku {{ block.shopify_attributes }}{% if current_variant.sku == blank %} hidden{% endif %}>
+                {{ 'products.product.sku' | t }}: <span data-sku-value>{{ current_variant.sku }}</span>
+              </p>
+            {%- when 'buy_box' -%}
+              <div class="buy-box" {{ block.shopify_attributes }}>
+                {%- unless product.has_only_default_variant -%}
+                  <variant-picker class="buy-box__options" data-form-id="{{ form_id }}">
+                    {%- for option in product.options_with_values -%}
+                      {%- liquid
+                        assign option_name = option.name | downcase | strip
+                        assign is_swatch = false
+                        for swatch_name in swatch_names
+                          assign swatch_clean = swatch_name | strip
+                          if swatch_clean == option_name
+                            assign is_swatch = true
+                          endif
+                        endfor
+                        assign selected_label = option.selected_value
+                      -%}
+                      <div class="buy-box__col">
+                        <span class="buy-box__label" id="OptionLabel-{{ section.id }}-{{ forloop.index }}">{{ option.name | escape }}</span>
+                        <option-dropdown class="option-dropdown{% if is_swatch %} option-dropdown--swatch{% endif %}">
+                          <button type="button" class="option-dropdown__toggle" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="OptionLabel-{{ section.id }}-{{ forloop.index }}" data-dropdown-toggle>
+                            {%- if is_swatch -%}
+                              {%- capture selected_swatch -%}{%- render 'swatch-color', value: option.selected_value -%}{%- endcapture -%}
+                              <span class="option-dropdown__swatch" data-selected-swatch style="--swatch: {{ selected_swatch | strip }};"></span>
+                            {%- endif -%}
+                            <span class="option-dropdown__value{% if is_swatch %} visually-hidden{% endif %}" data-selected-label>{{ selected_label | escape }}</span>
+                            {%- render 'icon', icon: 'chevron-down' -%}
+                          </button>
+                          <fieldset class="option-dropdown__list" role="radiogroup" hidden data-dropdown-list>
+                            <legend class="visually-hidden">{{ option.name | escape }}</legend>
+                            {%- for value in option.values -%}
+                              {%- liquid
+                                assign value_name = value.name | default: value
+                                capture value_swatch
+                                  render 'swatch-color', value: value
+                                endcapture
+                                assign input_id = section.id | append: '-' | append: option.position | append: '-' | append: forloop.index0
+                              -%}
+                              <input
+                                type="radio"
+                                class="visually-hidden"
+                                id="{{ input_id }}"
+                                name="{{ option.name | escape }}"
+                                value="{{ value_name | escape }}"
+                                data-option-position="{{ option.position }}"
+                                {% if option.selected_value == value_name %}checked{% endif %}
+                              >
+                              <label for="{{ input_id }}" class="option-dropdown__option" data-swatch="{{ value_swatch | strip }}"{% if value.swatch.image %} data-swatch-image="{{ value.swatch.image | image_url: width: 80 }}"{% endif %}>
+                                {%- if is_swatch -%}
+                                  <span class="option-dropdown__swatch" style="--swatch: {{ value_swatch | strip }};{% if value.swatch.image %} --swatch-image: url('{{ value.swatch.image | image_url: width: 80 }}');{% endif %}"></span>
+                                {%- endif -%}
+                                <span>{{ value_name | escape }}</span>
+                              </label>
+                            {%- endfor -%}
+                          </fieldset>
+                        </option-dropdown>
+                      </div>
+                    {%- endfor -%}
+                    <script type="application/json" data-variants>
+                      [
+                        {%- for variant in product.variants -%}
+                          {
+                            "id": {{ variant.id }},
+                            "options": {{ variant.options | json }},
+                            "available": {{ variant.available | json }},
+                            "price": {{ variant.price | money | json }},
+                            "compare_at_price": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+                            "sku": {{ variant.sku | json }},
+                            "media_id": {{ variant.featured_media.id | default: 'null' }},
+                            "low_stock": {% if variant.inventory_management == 'shopify' and variant.inventory_quantity > 0 and variant.inventory_quantity <= low_stock %}{{ variant.inventory_quantity }}{% else %}null{% endif %}
+                          }{% unless forloop.last %},{% endunless %}
+                        {%- endfor -%}
+                      ]
+                    </script>
+                  </variant-picker>
+                {%- endunless -%}
+
+                {%- if block.settings.show_quantity -%}
+                  <div class="buy-box__col buy-box__col--qty">
+                    <label class="buy-box__label" for="Quantity-{{ section.id }}">{{ 'products.product.quantity.label' | t }}</label>
+                    <quantity-input class="qty qty--lg">
+                      <button class="qty__btn" name="minus" type="button" aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title }}">{%- render 'icon', icon: 'minus' -%}</button>
+                      <input class="qty__input" type="number" id="Quantity-{{ section.id }}" name="quantity" value="1" min="1" form="{{ form_id }}">
+                      <button class="qty__btn" name="plus" type="button" aria-label="{{ 'products.product.quantity.increase' | t: product: product.title }}">{%- render 'icon', icon: 'plus' -%}</button>
+                    </quantity-input>
+                  </div>
+                {%- endif -%}
+
+                {%- form 'product', product, id: form_id, class: 'buy-box__form', data-product-form: '', novalidate: 'novalidate' -%}
+                  <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+                  <div class="buy-box__actions">
+                    {%- if settings.wishlist_enable -%}
+                      <button type="button" class="buy-box__wish" data-wishlist-toggle="{{ product.handle }}" aria-pressed="false" aria-label="{{ 'products.wishlist.add' | t }}">
+                        {%- render 'icon', icon: 'heart' -%}
+                      </button>
+                    {%- endif -%}
+                    <button type="submit" name="add" class="btn btn--primary btn--lg btn--block buy-box__add" data-add-button {% unless current_variant.available %}disabled{% endunless %}>
+                      {%- render 'icon', icon: 'cart-plus' -%}
+                      <span data-add-label>
+                        {%- if current_variant.available -%}{{ 'products.product.add_to_cart' | t }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+                      </span>
+                    </button>
+                  </div>
+                  {%- if block.settings.show_dynamic_checkout -%}
+                    <div class="buy-box__dynamic">{{ form | payment_button }}</div>
+                  {%- endif -%}
+                {%- endform -%}
+              </div>
+            {%- when 'icon_text' -%}
+              <p class="product__perk" {{ block.shopify_attributes }}>
+                {%- render 'icon', icon: block.settings.icon -%}<span>{{ block.settings.text | escape }}</span>
+              </p>
+            {%- when 'description' -%}
+              {%- if product.description != blank -%}
+                <div class="product__description rte" {{ block.shopify_attributes }}>{{ product.description }}</div>
+              {%- endif -%}
+            {%- when 'text' -%}
+              <div class="product__text rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+            {%- when '@app' -%}
+              {% render block %}
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </product-info>
+  </div>
+</section>
+
+{%- assign seo_media = product.featured_media -%}
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org/",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "url": {{ request.origin | append: product.url | json }},
+    {%- if seo_media %}"image": [{{ seo_media | image_url: width: 1200 | prepend: 'https:' | json }}],{% endif %}
+    "description": {{ product.description | strip_html | json }},
+    {%- if current_variant.sku != blank %}"sku": {{ current_variant.sku | json }},{% endif %}
+    "brand": { "@type": "Brand", "name": {{ product.vendor | json }} },
+    "offers": [
+      {%- for variant in product.variants -%}
+        {
+          "@type": "Offer",
+          {%- if variant.sku != blank %}"sku": {{ variant.sku | json }},{% endif %}
+          "availability": "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+          "price": {{ variant.price | divided_by: 100.00 | json }},
+          "priceCurrency": {{ cart.currency.iso_code | json }},
+          "url": {{ request.origin | append: variant.url | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  }
+</script>
+
+{% schema %}
+{
+  "name": "t:sections.main_product.name",
+  "tag": "div",
+  "settings": [
+    { "type": "checkbox", "id": "show_back_link", "label": "t:sections.main_product.settings.show_back_link.label", "default": true },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 8 }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    { "type": "stock", "name": "t:sections.main_product.blocks.stock.name", "limit": 1, "settings": [] },
+    { "type": "title", "name": "t:sections.main_product.blocks.title.name", "limit": 1, "settings": [] },
+    { "type": "price", "name": "t:sections.main_product.blocks.price.name", "limit": 1, "settings": [] },
+    { "type": "sku", "name": "t:sections.main_product.blocks.sku.name", "limit": 1, "settings": [] },
+    {
+      "type": "buy_box",
+      "name": "t:sections.main_product.blocks.buy_box.name",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_quantity", "label": "t:sections.main_product.blocks.buy_box.settings.show_quantity.label", "default": true },
+        { "type": "checkbox", "id": "show_dynamic_checkout", "label": "t:sections.main_product.blocks.buy_box.settings.show_dynamic_checkout.label", "default": false }
+      ]
+    },
+    {
+      "type": "icon_text",
+      "name": "t:sections.main_product.blocks.icon_text.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.all.icon",
+          "options": [
+            { "value": "rocket", "label": "Rocket" },
+            { "value": "truck", "label": "Delivery truck" },
+            { "value": "headset", "label": "Support headset" },
+            { "value": "return", "label": "Return" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "award", "label": "Quality badge" },
+            { "value": "lock", "label": "Lock" }
+          ],
+          "default": "rocket"
+        },
+        { "type": "text", "id": "text", "label": "t:sections.all.text", "default": "Fast Shipping (2-5 days)" }
+      ]
+    },
+    { "type": "description", "name": "t:sections.main_product.blocks.description.name", "limit": 1, "settings": [] },
+    {
+      "type": "text",
+      "name": "t:sections.main_product.blocks.text.name",
+      "settings": [
+        { "type": "richtext", "id": "text", "label": "t:sections.all.text", "default": "<p>Text block</p>" }
+      ]
+    }
+  ]
+}
+{% endschema %}

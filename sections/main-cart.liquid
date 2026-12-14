@@ -1,0 +1,62 @@
+<section class="section main-cart" style="--pt: {{ section.settings.padding_top }}px;" id="MainCart" data-cart-page data-section="{{ section.id }}">
+  <div class="page-width">
+    <div class="page-head">
+      <h1 class="h-display">{{ 'sections.cart.title' | t }}{% if cart.item_count > 0 %} <span class="page-head__count">{{ cart.item_count }}</span>{% endif %}</h1>
+      <a href="{{ routes.all_products_collection_url }}" class="link-arrow">{{ 'general.continue_shopping' | t }} {% render 'icon', icon: 'arrow-right' %}</a>
+    </div>
+
+    {%- if cart.item_count > 0 -%}
+      <form action="{{ routes.cart_url }}" method="post" class="cart-page" id="CartPageForm">
+        <ul class="cart-items cart-page__items" role="list">
+          {%- for item in cart.items -%}
+            {%- render 'cart-line', item: item, index: forloop.index -%}
+          {%- endfor -%}
+        </ul>
+        <aside class="panel cart-summary">
+          <h2 class="h4">{{ 'sections.cart.summary' | t }}</h2>
+          <dl class="cart-summary__rows">
+            <div><dt>{{ 'sections.cart.subtotal' | t }}</dt><dd>{{ cart.items_subtotal_price | money }}</dd></div>
+            {%- for discount in cart.cart_level_discount_applications -%}
+              <div><dt>{{ discount.title | escape }}</dt><dd>-{{ discount.total_allocated_amount | money }}</dd></div>
+            {%- endfor -%}
+          </dl>
+          {%- if settings.cart_show_note -%}
+            <label class="label" for="CartNote">{{ 'sections.cart.note' | t }}</label>
+            <textarea class="textarea cart-summary__note" id="CartNote" name="note" data-cart-note>{{ cart.note }}</textarea>
+          {%- endif -%}
+          <div class="cart-total">
+            <span class="cart-total__label">{{ 'sections.cart.total' | t }}</span>
+            <span class="cart-total__value">{{ cart.total_price | money_with_currency }}</span>
+          </div>
+          <p class="cart-summary__taxes text-muted">{{ 'sections.cart.taxes_and_shipping' | t }}</p>
+          <noscript><button type="submit" class="btn btn--secondary btn--block" name="update">{{ 'sections.cart.update' | t }}</button></noscript>
+          <button type="submit" name="checkout" class="btn btn--primary btn--xl btn--block">{{ 'sections.cart.checkout' | t }} {% render 'icon', icon: 'arrow-right' %}</button>
+          {%- if additional_checkout_buttons and section.settings.show_dynamic_checkout -%}
+            <div class="cart-summary__dynamic">{{ content_for_additional_checkout_buttons }}</div>
+          {%- endif -%}
+        </aside>
+      </form>
+    {%- else -%}
+      <div class="empty-state">
+        <div class="icon-orb icon-orb--lg">{%- render 'icon', icon: 'cart' -%}</div>
+        <h2 class="h3">{{ 'sections.cart.empty' | t }}</h2>
+        <p class="text-muted">{{ 'sections.cart.empty_text' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary btn--lg">{{ 'general.continue_shopping' | t }} {% render 'icon', icon: 'arrow-right' %}</a>
+        {%- if shop.customer_accounts_enabled and customer == nil -%}
+          <p class="text-muted">{{ 'sections.cart.login_html' | t: link: routes.account_login_url }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main_cart.name",
+  "tag": "div",
+  "settings": [
+    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "t:sections.main_cart.settings.show_dynamic_checkout.label", "default": true },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 40 }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,62 @@
+{%- assign tile_total = section.blocks.size -%}
+<section class="section collection-list" style="--pt: {{ section.settings.padding_top }}px;">
+  <m-slider class="slider">
+    <div class="page-width">
+      <div class="section-head">
+        <h2 class="section-title reveal">{{ section.settings.title | escape }}</h2>
+        <div class="section-head__actions slider__arrows">
+          <button type="button" class="circle-btn" data-slider-prev aria-label="{{ 'general.slider.previous' | t }}">{%- render 'icon', icon: 'arrow-left' -%}</button>
+          <button type="button" class="circle-btn" data-slider-next aria-label="{{ 'general.slider.next' | t }}">{%- render 'icon', icon: 'arrow-right' -%}</button>
+        </div>
+      </div>
+    </div>
+    <div class="slider__track slider__track--bleed collection-list__track" data-slider-track>
+      {%- for block in section.blocks -%}
+        <div class="collection-list__slide" {{ block.shopify_attributes }}>
+          {%- render 'collection-tile',
+            tile_collection: block.settings.collection,
+            title: block.settings.title,
+            image: block.settings.image,
+            index: forloop.index,
+            total: tile_total,
+            sizes: '(min-width: 990px) 280px, 50vw'
+          -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </m-slider>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.collection_list.name",
+  "tag": "div",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Our Collections" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 80 }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "t:sections.header.blocks.collection.name",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "t:sections.header.blocks.collection.settings.collection.label" },
+        { "type": "text", "id": "title", "label": "t:sections.header.blocks.collection.settings.title.label" },
+        { "type": "image_picker", "id": "image", "label": "t:sections.header.blocks.collection.settings.image.label", "info": "t:sections.header.blocks.collection.settings.image.info" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.collection_list.presets.name",
+      "blocks": [
+        { "type": "collection", "settings": { "title": "Sofas & Daybeds" } },
+        { "type": "collection", "settings": { "title": "Lighting" } },
+        { "type": "collection", "settings": { "title": "Storage & Shelves" } },
+        { "type": "collection", "settings": { "title": "Accessories & Decorations" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

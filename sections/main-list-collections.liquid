@@ -1,0 +1,21 @@
+<section class="section list-collections" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="page-width">
+    <div class="page-head page-head--center"><h1 class="h-display">{{ section.settings.title | escape }}</h1></div>
+    <div class="list-collections__grid">
+      {%- for collection in collections -%}
+        <div class="reveal">{%- render 'collection-tile', tile_collection: collection, index: forloop.index, total: collections.size, sizes: '(min-width: 990px) 560px, 90vw' -%}</div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main_list_collections.name",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Collections" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 48 }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,60 @@
+{%- assign featured = section.settings.collection -%}
+<section class="section product-carousel product-carousel--{{ section.settings.style }}" style="--pt: {{ section.settings.padding_top }}px;">
+  <div class="product-carousel__sheet">
+    <m-slider class="slider">
+      {%- if section.settings.title != blank -%}
+        <div class="page-width">
+          <div class="section-head">
+            <h2 class="section-title">{{ section.settings.title | escape }}</h2>
+            <div class="section-head__actions slider__arrows">
+              <button type="button" class="circle-btn" data-slider-prev aria-label="{{ 'general.slider.previous' | t }}">{%- render 'icon', icon: 'arrow-left' -%}</button>
+              <button type="button" class="circle-btn" data-slider-next aria-label="{{ 'general.slider.next' | t }}">{%- render 'icon', icon: 'arrow-right' -%}</button>
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+      <div class="slider__track slider__track--bleed product-carousel__track" data-slider-track>
+        {%- if featured != blank and featured.products_count > 0 -%}
+          {%- for product in featured.products limit: section.settings.products_to_show -%}
+            <div class="product-carousel__slide">{%- render 'product-card-horizontal', card_product: product -%}</div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..3) -%}
+            <div class="product-carousel__slide">
+              <div class="hcard">
+                <div class="hcard__media">{{ 'product-' | append: i | placeholder_svg_tag: 'placeholder-svg' }}</div>
+                <div class="hcard__info"><h3 class="hcard__title">{{ 'onboarding.product_title' | t }}</h3><div class="price">{{ 1999 | times: i | money }}</div></div>
+              </div>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </m-slider>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.product_carousel.name",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.all.heading" },
+    { "type": "collection", "id": "collection", "label": "t:sections.featured_collection.settings.collection.label" },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 12, "step": 1, "label": "t:sections.featured_collection.settings.products_to_show.label", "default": 6 },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:sections.product_carousel.settings.style.label",
+      "options": [
+        { "value": "sheet", "label": "t:sections.product_carousel.settings.style.options__1.label" },
+        { "value": "plain", "label": "t:sections.product_carousel.settings.style.options__2.label" }
+      ],
+      "default": "sheet"
+    },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 0 }
+  ],
+  "presets": [
+    { "name": "t:sections.product_carousel.presets.name" }
+  ]
+}
+{% endschema %}

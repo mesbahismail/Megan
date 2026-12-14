@@ -1,0 +1,68 @@
+{%- liquid
+  assign featured = section.settings.collection
+  assign limit = section.settings.products_to_show
+  if featured != blank
+    assign view_all_url = featured.url
+  else
+    assign view_all_url = routes.all_products_collection_url
+  endif
+-%}
+<section class="section featured-collection" style="--pt: {{ section.settings.padding_top }}px;">
+  <m-slider class="slider featured-slider page-width" style="--cols: {{ section.settings.columns }};">
+    {%- if section.settings.title != blank or section.settings.show_view_all -%}
+      <div class="section-head section-head--split">
+        {%- if section.settings.title != blank -%}
+          <h2 class="section-title reveal">{{ section.settings.title | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.show_view_all -%}
+          <a href="{{ view_all_url }}" class="link-arrow section-head__link">
+            {{- 'general.view_all' | t -}}
+            {%- render 'icon', icon: 'arrow-right' -%}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="featured-slider__frame">
+      <div class="slider__track featured-slider__track" data-slider-track>
+        {%- if featured != blank and featured.products_count > 0 -%}
+          {%- for product in featured.products limit: limit -%}
+            <div class="featured-slider__slide reveal" style="--reveal-delay: {{ forloop.index0 | modulo: 4 | times: 0.08 }}s">
+              {%- render 'product-card', card_product: product -%}
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..4) -%}
+            <div class="featured-slider__slide">
+              {%- render 'product-card-placeholder', index: i -%}
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+      <button type="button" class="circle-btn featured-slider__arrow featured-slider__arrow--prev" data-slider-prev aria-label="{{ 'general.slider.previous' | t }}" disabled>
+        {%- render 'icon', icon: 'arrow-left' -%}
+      </button>
+      <button type="button" class="circle-btn featured-slider__arrow featured-slider__arrow--next" data-slider-next aria-label="{{ 'general.slider.next' | t }}">
+        {%- render 'icon', icon: 'arrow-right' -%}
+      </button>
+    </div>
+  </m-slider>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.featured_collection.name",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.all.heading", "default": "Bestsellers" },
+    { "type": "collection", "id": "collection", "label": "t:sections.featured_collection.settings.collection.label" },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 16, "step": 1, "label": "t:sections.featured_collection.settings.products_to_show.label", "default": 8 },
+    { "type": "range", "id": "columns", "min": 3, "max": 5, "step": 1, "label": "t:sections.featured_collection.settings.columns.label", "default": 4 },
+    { "type": "checkbox", "id": "show_view_all", "label": "t:sections.featured_collection.settings.show_view_all.label", "default": true },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "t:sections.all.padding_top", "default": 72 }
+  ],
+  "presets": [
+    { "name": "t:sections.featured_collection.presets.name" }
+  ]
+}
+{% endschema %}
