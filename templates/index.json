@@ -15,6 +15,14 @@
       "type": "featured-collection",
       "settings": { "title": "Bestsellers", "products_to_show": 8, "columns": 4, "show_view_all": true, "padding_top": 72 }
     },
+    "new_arrivals": {
+      "type": "featured-collection",
+      "settings": { "title": "New arrivals", "products_to_show": 8, "columns": 4, "show_view_all": true, "padding_top": 80 }
+    },
+    "on_sale": {
+      "type": "featured-collection",
+      "settings": { "title": "On sale", "products_to_show": 8, "columns": 4, "show_view_all": true, "padding_top": 80 }
+    },
     "why_us": {
       "type": "features",
       "blocks": {
@@ -71,5 +79,5 @@
       }
     }
   },
-  "order": ["hero", "bestsellers", "why_us", "coming_soon", "collections", "reviews", "newsletter"]
+  "order": ["hero", "bestsellers", "why_us", "new_arrivals", "coming_soon", "collections", "on_sale", "reviews", "newsletter"]
 }

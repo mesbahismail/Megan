@@ -111,6 +111,12 @@
     --radius-xs: 8px;
     --radius-sm: 14px;
     --radius-md: 24px;
+    /* Distance from the screen edge to the content edge; full-bleed sliders fade out across it */
+    --bleed: max(var(--gutter), calc((100vw - var(--page-width)) / 2));
+    /* One type style for every button */
+    --btn-font-size: var(--text-base);
+    --btn-font-weight: 500;
+    --btn-letter-spacing: 0.024em;
     --control-height: 50px;    /* buttons, inputs, header pills and icon buttons */
     --control-height-sm: 42px;
     --control-height-lg: 54px;

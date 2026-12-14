@@ -159,9 +159,9 @@ localization-form, predictive-search, newsletter-popup, notify-modal, voice-sear
   border: 0;
   border-radius: var(--radius-control);
   font-family: var(--font-body);
-  font-size: calc(var(--text-md) * 0.94);
-  font-weight: 500;
-  letter-spacing: 0.024em;
+  font-size: var(--btn-font-size);
+  font-weight: var(--btn-font-weight);
+  letter-spacing: var(--btn-letter-spacing);
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -173,8 +173,8 @@ localization-form, predictive-search, newsletter-popup, notify-modal, voice-sear
 .btn:active { transform: translateY(0); }
 .btn[disabled], .btn[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; transform: none; }
 .btn--lg { --btn-height: var(--control-height-lg); }
-.btn--xl { --btn-height: 60px; font-size: var(--text-lg); }
-.btn--sm { --btn-height: var(--control-height-sm); padding-inline: 18px; font-size: var(--text-base); }
+.btn--xl { --btn-height: 60px; }
+.btn--sm { --btn-height: var(--control-height-sm); padding-inline: 18px; }
 .btn--block { display: flex; width: 100%; }
 .btn--primary { background: var(--gradient-accent); color: var(--color-accent-text); }
 .btn--primary:hover { filter: brightness(1.04); }
@@ -199,6 +199,15 @@ localization-form, predictive-search, newsletter-popup, notify-modal, voice-sear
 .link-arrow { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--color-text); }
 .link-arrow .icon { width: 18px; height: 18px; transition: transform var(--duration) var(--ease); }
 .link-arrow:hover .icon { transform: translateX(4px); }
+.link-view-all {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: var(--btn-font-size); font-weight: var(--btn-font-weight); letter-spacing: var(--btn-letter-spacing);
+  color: var(--color-text);
+}
+.link-view-all span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; transition: text-decoration-color var(--duration); }
+.link-view-all .icon { width: 18px; height: 18px; flex: none; transition: transform var(--duration) var(--ease); }
+.link-view-all:hover span { text-decoration-color: transparent; }
+.link-view-all:hover .icon { transform: translate(2px, -2px); }
 
 /* Round controls */
 .circle-btn {
@@ -243,16 +252,15 @@ localization-form, predictive-search, newsletter-popup, notify-modal, voice-sear
   border: 0; border-radius: var(--radius-control);
   background: var(--gradient-button);
   color: var(--color-text);
-  font-size: var(--text-base); font-weight: 500; letter-spacing: 0.024em;
+  font-size: var(--btn-font-size); font-weight: var(--btn-font-weight); letter-spacing: var(--btn-letter-spacing);
   cursor: pointer;
   transition: filter var(--duration) var(--ease), transform var(--duration) var(--ease);
 }
 .pill .icon { width: 18px; height: 18px; margin-top: calc(var(--font-optical-offset) * -1); }
 .pill--xs {
-  height: 30px; padding: calc(var(--font-optical-offset) * 0.6) 8px 0 12px; gap: 2px;
-  font-size: var(--text-sm); font-weight: 600; letter-spacing: 0.036em;
+  height: var(--control-height-sm); padding: var(--font-optical-offset) 12px 0 16px; gap: 4px;
 }
-.pill--xs .icon { width: 14px; height: 14px; stroke-width: 2.2; }
+.pill--xs .icon { width: 16px; height: 16px; stroke-width: 2; }
 
 /* ---------- Forms ---------- */
 .field { position: relative; display: block; }
@@ -430,7 +438,7 @@ localization-form, predictive-search, newsletter-popup, notify-modal, voice-sear
 .card__meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; margin-top: 7px; }
 .card__meta .swatches { position: relative; z-index: 2; margin-left: auto; }
 .card__form { position: relative; z-index: 2; margin-top: 15px; }
-.card__button { --btn-height: var(--control-height); width: 100%; font-weight: 400; }
+.card__button { --btn-height: var(--control-height); width: 100%; }
 .card__button .icon { width: 20px; height: 20px; }
 
 /* Featured (wide) card */
@@ -474,7 +482,7 @@ localization-form, predictive-search, newsletter-popup, notify-modal, voice-sear
 .hcard .price__compare { color: var(--color-muted); order: -1; }
 .hcard__actions { position: relative; z-index: 2; display: flex; align-items: center; gap: 13px; margin-top: 16px; }
 .hcard__actions > :first-child { flex: 1; min-width: 0; }
-.hcard__actions .btn { --btn-height: 46px; padding-inline: 20px; font-size: var(--text-base); }
+.hcard__actions .btn { --btn-height: 46px; padding-inline: 20px; }
 .hcard__actions .circle-btn { width: 46px; height: 46px; color: var(--color-muted); }
 .hcard__actions .circle-btn.is-active { color: var(--color-sale); }
 
@@ -494,8 +502,11 @@ localization-form, predictive-search, newsletter-popup, notify-modal, voice-sear
 .slider__track::-webkit-scrollbar { display: none; }
 .slider__track > * { scroll-snap-align: start; flex: none; }
 .slider__track--bleed {
-  padding-inline: max(var(--gutter), calc((100vw - var(--page-width)) / 2));
-  scroll-padding-inline: max(var(--gutter), calc((100vw - var(--page-width)) / 2));
+  padding-inline: var(--bleed);
+  scroll-padding-inline: var(--bleed);
+  /* End effect: items fade out as they pass the content edge, on whichever side has more */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--bleed), #000 calc(100% - var(--bleed)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--bleed), #000 calc(100% - var(--bleed)), transparent 100%);
   padding-block: 20px 50px;
   margin-block: -20px -50px;
 }
@@ -989,7 +1000,7 @@ localization-form, predictive-search, newsletter-popup, notify-modal, voice-sear
   .card__info { padding: 14px 4px 0; }
   .card__meta { flex-wrap: wrap; gap: 8px; }
   .card__meta .swatches { margin-left: 0; }
-  .card__button { --btn-height: var(--control-height-sm); font-size: calc(var(--text-base) * 0.94); }
+  .card__button { --btn-height: var(--control-height-sm); }
   .card__button .icon { width: 16px; height: 16px; }
   .card__wish { opacity: 1; transform: none; width: 34px; height: 34px; top: 8px; right: 8px; }
   .badge { height: 26px; padding-inline: 10px; font-size: 10px; }
